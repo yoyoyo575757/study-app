@@ -1,0 +1,9 @@
+/* ホーム画面アプリ版だけの調整（Claude上の版には入れない）
+   ホーム画面から開くと、画面の下の余白（ホームバーの分）がそのまま足されて、下のメニューが浮きすぎるので下へ寄せる。
+   ＋ボタンとお知らせは、元と同じくメニューの74px上に置く */
+:root { --pwa-bot: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px)); }
+:is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root) #bnav { bottom: var(--pwa-bot) !important; }
+:is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root) #fab { bottom: calc(74px + var(--pwa-bot)) !important; }
+@media (max-width: 1100px) {
+  :is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root) #toast { bottom: calc(74px + var(--pwa-bot)) !important; }
+}

@@ -1,0 +1,15 @@
+/* 更新のお知らせ（ベル）：枠は使わず、余白と細い線だけで分ける */
+#bellBtn { position: relative; }
+#bellBtn.has-new::after { content: ""; position: absolute; top: 7px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; }
+#dUpd .upd { padding: 18px 0; border-top: 1px solid var(--line, #e1ddcd); }
+#dUpd .upd:first-child { border-top: 0; padding-top: 4px; }
+#dUpd .upd-at { margin: 0; font-size: 13px; color: var(--mut, #6b6a5e); display: flex; align-items: center; gap: 8px; }
+#dUpd .upd-new { color: #d70015; font-weight: 700; }
+:root[data-theme="dark"] #dUpd .upd-new { color: #ff6961; }
+#dUpd h3 { margin: 4px 0 0; font-size: 17px; line-height: 1.5; }
+#dUpd section { margin-top: 14px; }
+#dUpd h4 { margin: 0 0 4px; font-size: 15px; }
+#dUpd dl { margin: 0; }
+#dUpd .upd-r { display: grid; grid-template-columns: 3.6em 1fr; gap: 8px; padding: 3px 0; font-size: 14.5px; line-height: 1.7; }
+#dUpd dt { color: var(--mut, #6b6a5e); }
+#dUpd dd { margin: 0; }

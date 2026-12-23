@@ -23,7 +23,7 @@
     body.innerHTML = list.map(u => `<article class="upd">
       <p class="upd-at"><time>${esc(when(u.at))}</time>${u.at > seen ? '<span class="upd-new">新着</span>' : ''}</p>
       <h3>${esc(u.title)}</h3>
-      ${(u.items || []).map(i => `<section><h4>${esc(i.t)}</h4><dl>${row('前', i.was)}${row('今', i.now)}${row('使い方', i.how)}</dl></section>`).join('')}
+      ${(u.items || []).map(i => `<section><h4>${esc(i.t)}</h4><dl>${row('前', i.was)}${row('今', i.now)}${row('理由', i.why)}${row('使い方', i.how)}</dl></section>`).join('')}
     </article>`).join('') || '<p class="mut">まだ更新はありません。</p>';
   }
   btn.addEventListener('click', () => {

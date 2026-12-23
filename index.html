@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="pwa.css">
 <link rel="stylesheet" href="bell.css">
 <script>/* ホーム画面アプリ版の印と、新しい版が届いた時の読み直し */
-window.SF_PWA_VER='2026-12-24 e';
+window.SF_PWA_VER='2026-12-24 f';
 (function(){if(!('serviceWorker' in navigator))return;var had=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had||done)return;done=true;/* 入力や画面を開いている途中では読み直さない（次に開いた時に新しい版になる） */var f=document.activeElement;if(document.querySelector('dialog[open]')||(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)))return;location.reload();});})();
 document.addEventListener('DOMContentLoaded',function(){var i=document.getElementById('pwaInfo');if(i&&!document.getElementById('pwaVer')){var d=document.createElement('div');d.id='pwaVer';d.className='mut';d.textContent='アプリの版：'+window.SF_PWA_VER;i.parentNode.insertBefore(d,i.nextSibling);}});</script>
 <div id="app">
@@ -353,7 +353,7 @@ document.addEventListener('DOMContentLoaded',function(){var i=document.getElemen
    </button>
    <button type="button" class="mitem" data-act="onb">
     <span class="mitem-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/><path d="M9 8h7M9 11.5h5"/></svg></span>
-    <span class="mitem-txt"><b>はじめの案内</b><span>アプリの説明と、はじめ方（サンプルで試す）</span></span>
+    <span class="mitem-txt"><b>はじめの案内</b><span>アプリの説明と、はじめ方</span></span>
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
    </button>
    <button type="button" class="mitem" data-act="whatsnew">
@@ -435,6 +435,7 @@ document.addEventListener('DOMContentLoaded',function(){var i=document.getElemen
    <div class="card stack">
     <div class="row sb"><b>バックアップ</b><span class="tag" id="bkBadge"></span></div>
     <button type="button" class="btn p w" data-act="bknow">今すぐバックアップ（全データ）</button>
+    <div class="mut" id="keepInfo" hidden></div>
     <div class="tgl"><div><b>自動バックアップ</b><div class="mut">毎日、その日の最初の状態をこの端末に保存（14日分）</div></div><button type="button" class="sw" data-act="autobk" id="autoBkSw" role="switch" aria-label="自動バックアップ"></button></div>
     <div id="snapList"></div>
     <button type="button" class="btn w" data-act="bkload">バックアップファイルから復元</button>
@@ -443,7 +444,7 @@ document.addEventListener('DOMContentLoaded',function(){var i=document.getElemen
     <div class="row sb"><b>クラウド同期</b><span class="tag" id="cloudSyncBadge">未接続</span></div>
     <div id="syncInfo" class="mut"></div>
     <details class="gd" id="fbBox">
-     <summary>Firebaseで同期する（自分で公開したHTML版）</summary>
+     <summary>Firebaseで同期する</summary>
      <div class="gdb" style="white-space:normal;display:grid;gap:10px">
       <div id="fbCfgNote">Firebaseのプロジェクト設定にある「firebaseConfig」をそのまま貼り付けて、Googleでログインします。全端末で同じGoogleアカウントでログインすると同期されます。</div>
       <textarea id="fbCfg" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };'></textarea>
@@ -452,7 +453,7 @@ document.addEventListener('DOMContentLoaded',function(){var i=document.getElemen
     </details>
    </div>
    <div class="card stack">
-    <b>CSV（表計算ソフト用）</b>
+    <b>CSV</b>
     <div class="row">
      <button type="button" class="btn grow" data-act="csv">CSV保存</button>
      <button type="button" class="btn grow" data-act="load">CSV復元</button>
@@ -512,7 +513,7 @@ document.addEventListener('DOMContentLoaded',function(){var i=document.getElemen
     <div class="mut" id="notifInfo"></div>
    </div>
    <div class="card stack">
-    <b>ホーム画面に追加（アプリ化）</b>
+    <b>ホーム画面に追加</b>
     <div class="mut" id="pwaInfo"></div>
     <button type="button" class="btn p w" data-act="pwainstall" id="pwaBtn" hidden>アプリとしてインストール</button>
    </div>
@@ -674,7 +675,7 @@ document.addEventListener('DOMContentLoaded',function(){var i=document.getElemen
       <div class="addx-mode">
        <div id="aOne" class="addx-pane">
         <label class="fl"><span>問題名・番号</span><input id="aLabel" placeholder="例: 問1 / 二次関数の最大・最小" enterkeyhint="done"></label>
-        <label class="fl"><span>メモ（書かなくても大丈夫）</span><input id="aMemo" placeholder="例: 計算ミス / p.42" enterkeyhint="done"></label>
+        <label class="fl"><span>メモ</span><input id="aMemo" placeholder="例: 計算ミス / p.42" enterkeyhint="done"></label>
         <div class="preset-row">
          <button type="button" class="btn sm" data-act="amtag" data-val="計算ミス">＋計算ミス</button>
          <button type="button" class="btn sm" data-act="amtag" data-val="知識不足">＋知識不足</button>
@@ -747,7 +748,7 @@ document.addEventListener('DOMContentLoaded',function(){var i=document.getElemen
    <label class="fl"><span>時刻</span><input id="stAt" type="time"></label>
   </div>
   <div id="stWhl"></div>
-  <label class="fl"><span>メモ（書かなくても大丈夫）</span><input id="stMemo" maxlength="60" placeholder="例: 問題集 p.20〜30" enterkeyhint="done"></label>
+  <label class="fl"><span>メモ</span><input id="stMemo" maxlength="60" placeholder="例: 問題集 p.20〜30" enterkeyhint="done"></label>
   <button type="button" class="btn p w" data-act="stsave" id="stSaveBtn" style="min-height:50px">記録する</button>
   <button type="button" class="btn danger w v41-gone" data-act="stdelx" id="stDelBtn" hidden>この記録を消す</button>
  </div>
@@ -769,7 +770,7 @@ document.addEventListener('DOMContentLoaded',function(){var i=document.getElemen
  <div class="sh-h"><b>目標と設定</b><button type="button" class="x" data-act="close" data-id="dTmSet" aria-label="閉じる"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div class="sh-b end">
   <div id="tmGoalRow"></div>
-  <div class="fl"><span>ポモドーロ（集中と休けいをくり返すやり方）の長さ</span>
+  <div class="fl"><span>ポモドーロの長さ</span>
    <div class="tm-set-g">
     <label class="fl"><span>集中</span><select id="tmPf" data-chg="tmp" data-k="pf"></select></label>
     <label class="fl"><span>休けい</span><select id="tmPb" data-chg="tmp" data-k="pb"></select></label>
@@ -778,7 +779,7 @@ document.addEventListener('DOMContentLoaded',function(){var i=document.getElemen
    </div>
   </div>
   <div class="tgl"><div><b>計っている間は画面を消さない</b><div class="mut">このアプリを開いている間だけです。電池は早く減ります</div></div><button type="button" class="sw" data-act="tmopt" data-id="wake" id="tmSw-wake" role="switch" aria-label="計っている間は画面を消さない"></button></div>
-  <button type="button" class="btn w" data-act="sndopen">アラームの音を選ぶ（設定の「音と振動」）</button>
+  <button type="button" class="btn w" data-act="sndopen">アラームの音を選ぶ</button>
  </div>
 </dialog>
 <!-- 選ぶ画面（科目・日付・時刻など。端末まかせの部品の代わり） -->

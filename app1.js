@@ -711,12 +711,14 @@ function saveLocal() {
 function commit() {
   syncOverdueRollover(S);
   S.upd = Math.max(Date.now(), (S.upd || 0) + 1);
+  const before = _snapDay === today() ? null : savedText(); // その日の最初の操作をする前の記録
   const ok = saveLocal();
   if (!ok) toast('この端末に保存できませんでした。CSVで保存してください');
   cloudPush(R.active);
-  autoSnap();
+  autoSnap(before);
   render();
 }
+function savedText() { try { return localStorage.getItem(LS); } catch (e) { return null; } }
 function commitIdx() {
   R.idxUpd = Math.max(Date.now(), (R.idxUpd || 0) + 1);
   saveLocal();
@@ -3727,16 +3729,32 @@ function applyRoot(nr, msg, allowUndo = true) {
   } : undefined);
 }
 
+/* ---------- 記録が端末から自動で消されにくいように、端末に頼む（ホーム画面版だけ） ---------- */
+let kept = null; // true: 消されにくい / false: 端末が認めていない / null: 分からない
+async function askKeep() {
+  const st = navigator.storage;
+  if (!window.SF_PWA_VER || !st || !st.persist || !st.persisted) return;
+  try { kept = await st.persisted() || await st.persist(); } catch (e) { return; }
+  rKeep();
+}
+function rKeep() {
+  const el = $('#keepInfo');
+  if (!el) return;
+  el.hidden = kept === null;
+  el.textContent = kept ? '端末の保存：自動で消されにくい設定になっています' : '端末の保存：空きが足りない時などに、端末が記録を消すことがあります。ときどきファイルに保存してください';
+}
+askKeep();
+
 /* ---------- 1. ボタンひとつでバックアップ ＋ 自動バックアップ ---------- */
 let _snapDay = '';
-async function autoSnap() {
+async function autoSnap(before) {
   if (R.autoBk === false) return;
   const d = today();
   if (_snapDay === d) return;
   _snapDay = d;
   try {
     const ex = await idbGet('snap', d);
-    if (!ex) await idbPut('snap', d, { at: Date.now(), json: JSON.stringify(R) });
+    if (!ex) await idbPut('snap', d, { at: Date.now(), json: before || JSON.stringify(R) });
     const keys = (await idbKeys('snap')).map(String).sort();
     while (keys.length > 14) await idbDel('snap', keys.shift());
   } catch (e) { _snapDay = ''; }
@@ -5115,6 +5133,7 @@ function rMenuExt() {
   syncRestSw();
   const ab = $('#autoBkSw');
   if (ab) { ab.classList.toggle('on', R.autoBk !== false); ab.setAttribute('aria-checked', String(R.autoBk !== false)); }
+  rKeep();
   const bb = $('#bkBadge');
   if (bb) { bb.textContent = R.lastFileBk ? `最終 ${md(R.lastFileBk)}` : '未保存'; bb.className = R.lastFileBk ? 'tag' : 'tag late'; }
   const dg = $('#dgIn');
@@ -5733,7 +5752,7 @@ function rFeat() {
   const n = featCount();
   $('#featBody').innerHTML = `<div class="feat-hero"><b>必要な機能を追加</b><span>よく使う機能ははじめから入っています。そのほかの機能は、使いたいものだけオンにしてください。いつでもオフにでき、データは消えません。</span>
      <div class="row"><button type="button" class="btn sm" data-act="featmin">標準だけに戻す</button><button type="button" class="btn sm" data-act="featall">すべてオン</button><span class="mut" style="margin-left:auto">オン ${n}個</span></div></div>` +
-    `<div class="ios-head">標準機能（はじめから使えます）</div><div class="ios-group">${FEAT_STD_ROWS.map(([t, d, c, ic]) => `<div class="ios-row frow on std"><span class="tile" style="background:${c}">${ic}</span><span class="rt"><b>${t}</b><small>${d}</small></span><span class="stdchk" aria-label="標準">${SVG.check}</span></div>`).join('')}</div>` +
+    `<div class="ios-head">標準機能</div><div class="ios-group">${FEAT_STD_ROWS.map(([t, d, c, ic]) => `<div class="ios-row frow on std"><span class="tile" style="background:${c}">${ic}</span><span class="rt"><b>${t}</b><small>${d}</small></span><span class="stdchk" aria-label="標準">${SVG.check}</span></div>`).join('')}</div>` +
     FEAT_GROUPS.filter(g => g[1].length).map(([gt, rows]) => `<div class="ios-head">${gt}</div><div class="ios-group">${rows.map(([k, t, d, c, ic]) => `<div class="ios-row frow ${S.feat[k] ? 'on' : ''}" data-k="${k}"><span class="tile" style="background:${c}">${ic}</span><span class="rt"><b>${t}</b><small>${d}</small></span><button type="button" class="sw ${S.feat[k] ? 'on' : ''}" data-act="featx" data-id="${k}" role="switch" aria-checked="${!!S.feat[k]}" aria-label="${t}"></button></div>`).join('')}</div>`).join('');
   const ms = $('#msSubFeat');
   if (ms) ms.textContent = n ? `${n}個オン` : 'シンプル';
@@ -5875,7 +5894,7 @@ function rQuick() {
     ${i.done ? '' : `<button type="button" class="btn sm" data-act="actlater" data-id="${esc(i.id)}">${SVG.later}<span>明日へ</span></button>`}
     ${S.feat.timer ? `<button type="button" class="btn sm" data-act="sw" data-id="${esc(i.id)}">${SVG.timer}<span>${swId === i.id ? '計測を止める' : 'タイマー'}</span></button>` : ''}
    </div>
-   <button type="button" class="btn w q-full" data-act="qfull">${SVG.edit}<span>すべて編集する（名前・メモ・履歴${S.feat.photo ? '・写真' : ''}）</span></button>
+   <button type="button" class="btn w q-full" data-act="qfull">${SVG.edit}<span>すべて編集する</span></button>
    <div class="q-hint">上に引き上げても、すべて編集できます</div>`;
   const h = $('#qBody .hist');
   if (h) h.scrollLeft = h.scrollWidth;
@@ -6941,7 +6960,7 @@ function rTmMain(run) {
   $$('#tmMode button').forEach(b => { const on = b.dataset.id === tmUi.mode || (b.dataset.id === 'cd' && tmUi.mode === 'pomo'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const keep = {};
   for (const k of ['.tm-subs', '.tm-pres']) { const el = body.querySelector(k); if (el) keep[k] = el.scrollLeft; }
-  const memoIn = v => `<input id="tmMemo" maxlength="60" value="${esc(v)}" placeholder="何を勉強する？（書かなくても大丈夫）" aria-label="勉強する内容のメモ" list="tmMemoL" enterkeyhint="done" autocomplete="off">`;
+  const memoIn = v => `<input id="tmMemo" maxlength="60" value="${esc(v)}" placeholder="何を勉強する？" aria-label="勉強する内容のメモ" list="tmMemoL" enterkeyhint="done" autocomplete="off">`;
   let h = '';
   if (!run) {
     const s = sub(cur), lab = `${sdot(s.id)}${esc(s.name)}`;
@@ -8282,7 +8301,7 @@ rTmMain = function (run) {
   tmSig = sig;
   seg.hidden = !!run;
   $$('#tmMode button').forEach(b => { const on = b.dataset.id === tmUi.mode || (b.dataset.id === 'cd' && tmUi.mode === 'pomo'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const memoIn = (v, ph) => `<label class="fl"><span>メモ（書かなくても大丈夫）</span><input id="tmMemo" maxlength="60" value="${esc(v)}" placeholder="${ph}" aria-label="勉強する内容のメモ" list="tmMemoL" enterkeyhint="done" autocomplete="off"></label>`;
+  const memoIn = (v, ph) => `<label class="fl"><span>メモ</span><input id="tmMemo" maxlength="60" value="${esc(v)}" placeholder="${ph}" aria-label="勉強する内容のメモ" list="tmMemoL" enterkeyhint="done" autocomplete="off"></label>`;
   let h = '';
   if (!run) {
     const s = sub(cur), lab = `${sdot(s.id)}${esc(s.name)}`, mode = tmUi.mode;
@@ -8325,7 +8344,7 @@ rTmToday = function () {
   box.innerHTML = `<div class="ch"><h2 class="h2">今日の勉強時間</h2><button type="button" class="btn sm" data-act="tmset">目標と設定</button></div>
     <div class="tm-big"><b>${fmtMin(tot)}</b>${goal ? `<span>目標 ${fmtMin(goal)}</span>` : ''}</div>
     ${goal ? `<div class="tm-goalbar" role="img" aria-label="目標の${pct}%"><i style="width:${pct}%"></i></div><div class="mut">${tot >= goal ? '今日の目標を達成しました。' : `目標まで、あと${fmtMin(goal - tot)}です。`}</div>` : ''}
-    <button type="button" class="tm-link" data-act="reptl">これまでの記録を見る・直す（レポート）›</button>`;
+    <button type="button" class="tm-link" data-act="reptl">これまでの記録を見る・直す›</button>`;
 };
 /* 手入力の時刻：自分で選ぶまでは、いまの時刻に合わせ続ける */
 setInterval(() => {
@@ -9366,7 +9385,7 @@ rTmMain = function (run) {
   if (main) main.classList.toggle('tm-lock', !!run);
   seg.toggleAttribute('inert', !!run);
   $$('#tmMode button').forEach(b => { const on = b.dataset.id === mode || (b.dataset.id === 'cd' && mode === 'pomo'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const memoIn = v => `<label class="fl tm-memo"><input id="tmMemo" maxlength="60" value="${esc(v)}" placeholder="メモ（書かなくても大丈夫）" aria-label="勉強する内容のメモ" list="tmMemoL" enterkeyhint="done" autocomplete="off"></label>`;
+  const memoIn = v => `<label class="fl tm-memo"><input id="tmMemo" maxlength="60" value="${esc(v)}" placeholder="メモ" aria-label="勉強する内容のメモ" list="tmMemoL" enterkeyhint="done" autocomplete="off"></label>`;
   let h = '';
   if (tk) h += `<div class="mseg f" role="group" aria-label="タイマーの種類"${run ? ' inert' : ''}>${[['cd', 'ふつうのタイマー'], ['pomo', 'ポモドーロ']].map(x => `<button type="button" class="${x[0] === mode ? 'on' : ''}" data-act="tmmode" data-id="${x[0]}" aria-pressed="${x[0] === mode}">${x[1]}</button>`).join('')}</div>`;
   if (!run) {

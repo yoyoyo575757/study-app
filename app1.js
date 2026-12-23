@@ -1353,7 +1353,7 @@ function rMonth() {
   const done = new Map(), due = new Map();
   for (const i of S.items) {
     for (const h of i.hist) done.set(h.d, (done.get(h.d) || 0) + 1);
-    if (!i.done && i.next) due.set(i.next, (due.get(i.next) || 0) + 1);
+    if (!i.done && !isFresh(i) && i.next) due.set(i.next, (due.get(i.next) || 0) + 1);
   }
   let h = '';
   for (let k = 0; k < off; k++) h += '<div class="cd o" aria-hidden="true"></div>';
@@ -8506,7 +8506,7 @@ function rSchMonth() {
   const y = calY, m = calM, days = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7, pre = `${y}-${p2(m)}-`;
   if (!selD.startsWith(pre)) selD = TD.startsWith(pre) ? TD : pre + '01';
   const due = new Map();
-  for (const i of S.items) if (!i.done && i.next) due.set(i.next, (due.get(i.next) || 0) + 1);
+  for (const i of S.items) if (!i.done && !isFresh(i) && i.next) due.set(i.next, (due.get(i.next) || 0) + 1);
   let h = `<div class="card sc-cal"><div class="sc-nav"><button type="button" class="ib" data-act="mon" data-id="-1" aria-label="前の月">${PK_IC.l}</button><b>${y}年${m}月</b><button type="button" class="ib" data-act="mon" data-id="1" aria-label="次の月">${PK_IC.r}</button></div>
    <div class="pk-wd">${ORDER.map(d => `<span>${DN[d]}</span>`).join('')}</div><div class="pk-grid">${'<span></span>'.repeat(off)}`;
   for (let d = 1; d <= days; d++) {
@@ -9948,7 +9948,7 @@ rSchMonth = function () {
   const y = calY, m = calM, days = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7, pre = `${y}-${p2(m)}-`;
   if (!selD.startsWith(pre)) selD = TD.startsWith(pre) ? TD : pre + '01';
   const due = new Map();
-  for (const i of S.items) if (!i.done && i.next) due.set(i.next, (due.get(i.next) || 0) + 1);
+  for (const i of S.items) if (!i.done && !isFresh(i) && i.next) due.set(i.next, (due.get(i.next) || 0) + 1);
   let h = `<div class="card sc-cal">${scNav('mon', `${y}年${m}月`, ['今月', !TD.startsWith(pre)], 'mon', '前の月', '次の月')}
    <div class="pk-wd">${ORDER.map(d => `<span>${DN[d]}</span>`).join('')}</div><div class="pk-grid">${'<span></span>'.repeat(off)}`;
   for (let d = 1; d <= days; d++) {

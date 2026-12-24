@@ -144,3 +144,25 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time #tmAgain .to-l { display: block; min-height: 48px; padding: 0; border: 0; color: var(--ac-text); font-size: 15px; font-weight: 700; text-align: center; }
 /* 背の低い画面でも、続きが見えるようにする */
 @media (max-height: 700px) { :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time .tm-face { height: 112px !important; } :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time .tm-face #tmClock:not(.long) { font-size: 76px !important; } }
+/* レポート：1画面に収める。棒の高さは、画面の高さと科目の数に合わせて縮める */
+#v-ana { --bh: clamp(48px, calc(100dvh - env(safe-area-inset-top) - var(--pwa-bot, 10px) - 631px - var(--sn, 2) * 26px), 104px); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #repRec { gap: 8px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #repRec > #tmWeek { padding: 4px 4px 8px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #repRec > #anaStudy { padding: 4px 4px 8px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmWeek { display: grid !important; grid-template-columns: auto minmax(0, 1fr) !important; align-items: center !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmWeek > :is(.rp-top, .rp-bars) { grid-column: 1 / -1 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmWeek .rp-num { margin: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmWeek .rp-num .rp-t { font-size: 42px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmWeek .rp-meta { flex-direction: column !important; flex-wrap: nowrap !important; align-items: flex-end !important; gap: 2px !important; margin: 0 !important; font-size: 12.5px !important; white-space: nowrap !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmWeek .rp-cmp { padding: 0 !important; background: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmWeek .rp-note { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmWeek .rp-bars { margin-top: 6px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmWeek .rp-bars > div { grid-template-rows: 16px var(--bh) 24px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmWeek .rp-tr { height: var(--bh) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #anaStudy .rp-sh { margin-bottom: 2px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #anaStudy :is(.rp-3, .rp-2) .rp-t { line-height: 1.25 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #anaStudy .rp-best { margin-top: 10px !important; padding-top: 8px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #anaStudy .rp-2 small { min-height: 18px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #anaStudy .st-sub { margin-top: 8px !important; padding-top: 8px !important; border-top: 1px solid var(--line) !important; gap: 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #anaStudy .st-sub-h { padding: 0 !important; border: 0 !important; font-size: 13px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-ana .rc-more > summary { min-height: 44px !important; }

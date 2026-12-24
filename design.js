@@ -113,7 +113,17 @@
   body.append(...first, ...rest); box.append(sum, body); rec.append(...keep, box);
   box.addEventListener('toggle', () => { if (box.open) render(); }); // 閉じている間は幅がないので、開いた時に描き直す
   const ana = rAna;
-  rAna = function () { anaSid = 'all'; ana.apply(this, arguments); }; // レポートはいつも全科目
+  rAna = function () {
+    anaSid = 'all'; // レポートはいつも全科目
+    ana.apply(this, arguments);
+    $('#v-ana').style.setProperty('--sn', $$('#anaStudy .st-sub-r').length);
+  };
+  const week = rTmWeek;
+  rTmWeek = function () {
+    week.apply(this, arguments);
+    const gl = $('#tmWeek .rp-gl'), px = gl && /^([\d.]+)px$/.exec(gl.style.bottom);
+    if (px) gl.style.bottom = `calc(28px + var(--bh) * ${((px[1] - 28) / 104).toFixed(4)})`; // 目標の線を、棒の高さに合わせる
+  };
 }
 {
   /* レポートのタイムライン：枠と、くり返す日付をなくす。日付の見出しは、動かしても上に残る */

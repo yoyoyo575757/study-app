@@ -3181,6 +3181,7 @@ const A = {
     i.stage = Math.max(0, Math.min(5, +$('#eStage').value || 0));
     i.next = fixD($('#eNext').value) || today();
     i.done = edDone;
+    edOpen = null;
     closeD('dEdit');
     commit();
     const after = JSON.stringify(i);
@@ -3196,6 +3197,7 @@ const A = {
     const k = S.items.findIndex(x => x.id === edId);
     if (k < 0) return;
     const [it] = S.items.splice(k, 1);
+    edOpen = null;
     closeD('dEdit');
     commit();
     toast('問題を削除しました', () => { S.items.splice(k, 0, it); commit(); });
@@ -4740,7 +4742,7 @@ $('#eImgIn').addEventListener('change', async e => {
       n++;
     } catch (err) {}
   }
-  if (n) { commit(); rEditImgs(i); toast(`写真を${n}枚追加しました`); }
+  if (n) { commit(); if (edId === i.id) rEditImgs(i); toast(`写真を${n}枚追加しました`); }
   else toast('写真を保存できませんでした');
 });
 
@@ -5382,10 +5384,40 @@ $('#fiBk').addEventListener('change', e => {
   rd.readAsText(f, 'UTF-8');
 });
 const _openEdit0 = openEdit;
+/* 直したまま保存せずに閉じた時は、↶ で入力を戻せるようにする */
+let edOpen = null; // 開いている編集：{ id, was: 開いた時の入力, hist: 開いた時の記録 }
+const edForm = () => ({ label: $('#eLabel').value, memo: $('#eMemo').value, sec: $('#eSec').value, sid: $('#eSubj').value, hist: readHist(), stage: $('#eStage').value, next: $('#eNext').value, done: edDone });
 openEdit = function (id) {
+  const i = S.items.find(x => x.id === id);
   _openEdit0(id);
-  rEditImgs(S.items.find(x => x.id === id));
+  edOpen = i ? { id, was: JSON.stringify(edForm()), hist: JSON.stringify(i.hist) } : null;
+  rEditImgs(i);
 };
+$('#dEdit').addEventListener('close', () => {
+  const o = edOpen;
+  edOpen = null;
+  if (!o || !S.items.some(x => x.id === o.id)) return;
+  const f = edForm();
+  if (JSON.stringify(f) === o.was) return;
+  toast('保存せずに閉じました。右上の ↶ で入力を戻せます', () => {
+    const i = S.items.find(x => x.id === o.id);
+    if (!i) return;
+    if ($('#dUndo').open) closeD('dUndo');
+    openEdit(o.id);
+    $('#eLabel').value = f.label;
+    $('#eMemo').value = f.memo;
+    $('#eSec').value = f.sec;
+    if (S.subj.some(s => s.id === f.sid)) $('#eSubj').value = f.sid;
+    if (JSON.stringify(i.hist) !== o.hist) return; // 閉じた後に採点した時は、記録と日付は今のまま
+    $('#eHist').innerHTML = f.hist.map(hrow).join('');
+    renum();
+    $('#eStage').value = f.stage;
+    $('#eNext').value = f.next;
+    edDone = f.done;
+    rEditDoneUI();
+    syncAllPills($('#eHist'));
+  });
+});
 
 /* ---------- 科目・単元シート（設定とは独立） ---------- */
 let subjColorOpen = null;

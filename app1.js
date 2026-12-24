@@ -699,16 +699,18 @@ const isDue = i => !i.done && !isFresh(i) && !!i.next && i.next <= TD;
 const byNext = (a, b) => (a.next || '').localeCompare(b.next || '') || a.label.localeCompare(b.label, 'ja', { numeric: true });
 const bySt = (a, b) => a.s.localeCompare(b.s);
 const pname = () => (R.profiles.find(p => p.id === R.active) || { name: 'メイン' }).name;
-let lastSave = '';
+let lastSave = '', saveBad = false; // saveBad: 直前の保存に失敗している
 
 function saveLocal() {
   window._ds = (window._ds || 0) + 1; // v27: 記録が変わった印（画面の作り直しが要るかの判断に使う）
   try {
     localStorage.setItem(LS, JSON.stringify(R));
     lastSave = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+    saveBad = false;
     return true;
   } catch (e) {
     lastSave = '';
+    saveBad = true;
     return false;
   }
 }
@@ -717,7 +719,7 @@ function commit() {
   S.upd = Math.max(Date.now(), (S.upd || 0) + 1);
   const before = _snapDay === today() ? null : savedText(); // その日の最初の操作をする前の記録
   const ok = saveLocal();
-  if (!ok) toast('この端末に保存できませんでした。CSVで保存してください');
+  if (!ok) toast('この端末に保存できませんでした。設定の「バックアップ」で、ファイルに保存してください');
   cloudPush(R.active);
   autoSnap(before);
   render();
@@ -5132,7 +5134,8 @@ async function cloudStartFirebase(interactive) {
 function rSync() {
   const b = $('#cloudSyncBadge'), si = $('#syncInfo');
   const on = !!Cloud.ad;
-  $('#sv').textContent = !on && Cloud.err ? 'クラウドにつなぎ直しています' : on ? (Cloud.status || 'クラウドと同期中') : (lastSave ? `この端末に保存済み (${lastSave})` : 'この端末に保存済み');
+  $('#sv').style.color = saveBad ? 'var(--warn)' : '';
+  $('#sv').textContent = saveBad ? '保存できていません' : !on && Cloud.err ? 'クラウドにつなぎ直しています' : on ? (Cloud.status || 'クラウドと同期中') : (lastSave ? `この端末に保存済み (${lastSave})` : 'この端末に保存済み');
   if (b) { b.textContent = on ? (Cloud.kind === 'claude' ? 'Claudeで同期中' : 'Firebaseで同期中') : '未接続'; b.className = on ? 'tag done' : 'tag'; }
   if (si) {
     si.innerHTML = on

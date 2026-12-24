@@ -369,9 +369,11 @@ void main(){
     gl.uniform1f(U.cel, KIND === 'cel' ? 1 : 0); gl.uniform1f(U.pal, pal); gl.uniform1f(U.dark, curTheme() === 'dark' || (curTheme() === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
+  let inView = true;
+  const covered = () => !inView || !!document.querySelector('dialog[open]'); // 下へ送って見えない時と、ほかの画面が上にある時
   const loop = now => {
     raf = 0;
-    if (!ok || !cv.isConnected || document.hidden || !cv.offsetParent) return; // 見えていない間は止める
+    if (!ok || !cv.isConnected || document.hidden || !cv.offsetParent || covered()) return; // 見えていない間は止める
     if (still()) { bst = 0; draw(); return; }
     if (now - last >= 31) { // 1秒に約30コマ
       clock = (clock + Math.min(.1, (now - last) / 1000)) % 600; last = now;
@@ -403,6 +405,8 @@ void main(){
   new MutationObserver(mount).observe($('#hero'), { childList: true });
   new MutationObserver(run).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion', 'data-theme'] });
   document.addEventListener('visibilitychange', run);
+  document.addEventListener('close', () => { if (cv.offsetParent) run(); }, true); // 上の画面を閉じたら、続きから動かす
+  if (window.IntersectionObserver) new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; if (inView) run(); }).observe(cv);
   { const sw = switchTab; switchTab = function () { const r = sw.apply(this, arguments); run(); setTimeout(run, 60); return r; }; }
   mount();
 }

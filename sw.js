@@ -1,22 +1,25 @@
 /* 開く時は index.html だけを確かめる。前と同じ版なら、残りは端末に覚えた分をすぐ使う（速い）。
    新しい版なら、全部をネットから読む。ネットが遅い・つながらない時は、覚えた版で開く。
    このため、何かを変えたら必ず index.html の SF_PWA_VER と、下の CACHE の番号を上げる */
-const CACHE = 'studyflow-v18';
+const CACHE = 'studyflow-v19';
+const KEEP = 'studyflow-keep-1'; // 音とアイコン。めったに変わらないので、版が変わっても取り直さない。中身を変えた時だけ番号を上げる
 const FONTS = 'studyflow-fonts'; // 文字の形は版が変わっても残す
 const WAIT = 2500; // これより待たせる時は、覚えた版で開く
-const CORE = ['./', 'index.html', 'app1.js', 'app1.css', 'app2.css', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'pwa.css', 'bell.css', 'bell.js', 'place.js', 'update.js', 'design.css', 'design.js', 'updates-data.js', 'firebase-config.js',
-  'snd-bell.txt', 'snd-digital.txt', 'snd-ding.txt', 'snd-echo.txt', 'snd-marimba.txt'];
+const CORE = ['./', 'index.html', 'app1.js', 'app1.css', 'app2.css', 'manifest.webmanifest', 'pwa.css', 'bell.css', 'bell.js', 'place.js', 'update.js', 'design.css', 'design.js', 'updates-data.js', 'firebase-config.js'];
+const BIG = ['icon-180.png', 'icon-192.png', 'icon-512.png', 'snd-bell.txt', 'snd-digital.txt', 'snd-ding.txt', 'snd-echo.txt', 'snd-marimba.txt'];
 const fromNet = new Set(); // 新しい版を読み込んでいる画面
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(async u => {
-    const res = await fetch(u + '?v=' + CACHE, { cache: 'reload' }); // 配信の途中に残った古い分を受け取らないように、版の番号を付けて読む
+  const store = (name, list) => caches.open(name).then(c => Promise.all(list.map(async u => {
+    if (name === KEEP && await c.match(u)) return;
+    const res = await fetch(u + '?v=' + name, { cache: 'reload' }); // 配信の途中に残った古い分を受け取らないように、版の番号を付けて読む
     if (!res.ok) throw new Error(u + ' ' + res.status);
     await c.put(u, res);
-  }))).then(() => self.skipWaiting()));
+  })));
+  e.waitUntil(Promise.all([store(CACHE, CORE), store(KEEP, BIG)]).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== FONTS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => ![CACHE, KEEP, FONTS].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 const saved = req => caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true }));
@@ -36,6 +39,8 @@ async function openPage(e) {
   return old;
 }
 async function part(e) {
+  const big = await caches.open(KEEP).then(c => c.match(e.request, { ignoreSearch: true }));
+  if (big) return big;
   const old = await saved(e.request);
   if (old && !fromNet.has(e.clientId)) return old;
   try {

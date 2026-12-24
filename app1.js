@@ -1043,16 +1043,19 @@ function curFltObj() {
 function cCount(i) {
   return i.hist.reduce((s, h) => s + (h.g === 'C' ? 1 : 0), 0);
 }
+// 検索用にそろえる：全角と半角、大文字と小文字、カタカナとひらがなを同じに扱う
+const findText = t => String(t || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
 function getList() {
   if (!S.subj.some(s => s.id === sid)) sid = S.subj[0].id;
   const scope = S.items.filter(i => i.sid === sid);
   const weak = new Set(scope.filter(i => matchFltRule(i, 'weak')));
   const curF = curFltObj();
-  const q = qTxt.trim().toLowerCase();
+  const words = findText(qTxt).split(/\s+/).filter(Boolean); // 空白で区切ると、すべてを含む問題だけ
   let L = scope.filter(i => {
     if (!matchFltRule(i, curF.rule)) return false;
-    if (q && !i.label.toLowerCase().includes(q) && !(i.memo || '').toLowerCase().includes(q)) return false;
-    return true;
+    if (!words.length) return true;
+    const text = findText(i.label + ' ' + (i.memo || ''));
+    return words.every(w => text.includes(w));
   });
   const srt = S.sort || 'reg';
   if (srt === 'name') {

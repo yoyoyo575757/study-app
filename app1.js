@@ -2104,17 +2104,19 @@ function closeD(id) {
   const isDrawer = id === 'dMenu';
   const isSheet = mob() && !isDrawer;
   const keyframes = isDrawer
-    ? [{ transform: 'translate3d(0, 0, 0)', opacity: 1 }, { transform: 'translate3d(100%, 0, 0)', opacity: 0.85 }]
+    ? [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(calc(100% + 40px), 0, 0)' }] // 影まで画面の外に出す。透けさせない
     : isSheet
-      ? [{ transform: 'translate3d(0, 0, 0)', opacity: 1 }, { transform: 'translate3d(0, 100%, 0)', opacity: 0.85 }]
+      ? [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(0, calc(100% + 30px), 0)' }]
       : [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.96)', opacity: 0 }];
-  d._closeAnim = d.animate(keyframes, { duration: 165, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  // 最後の位置で止めておき、閉じてから外す（閉じる直前に、元の位置が1コマ見えないように）
+  const a = d._closeAnim = d.animate(keyframes, { duration: isDrawer ? 260 : isSheet ? 220 : 165, easing: 'cubic-bezier(0.35, 0.15, 0.25, 1)', fill: 'forwards' });
   d._closeAnim.onfinish = () => {
     d._closeAnim = null;
     if (d.open) d.close();
+    a.cancel();
   };
   d._closeAnim.oncancel = () => {
-    d._closeAnim = null;
+    if (d._closeAnim === a) d._closeAnim = null;
   };
 }
 let tT = 0, undoFn = null;

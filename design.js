@@ -244,5 +244,36 @@
     if (!stRun() && tmUi.mode !== 'man') host.insertAdjacentHTML('beforeend', '<button type="button" class="to-l" data-act="tomode" data-id="man">後から手で記録する</button>');
   };
 }
+{
+  /* 設定：絵と矢印をなくし、名前と今の値だけの1行にする。似たものを近くに寄せる */
+  const box = $('#ms-home'), at = k => box.querySelector(`[data-id="${k}"]`) || box.querySelector(`[data-act="${k}"]`);
+  const nm = { goal: '目標', view: '表示', iv: '復習間隔', data: 'バックアップ', acct: 'アカウント', app: '通知' };
+  for (const k in nm) box.querySelector(`[data-id="${k}"] b`).textContent = nm[k];
+  for (const k of ['subj', 'goal', 'iv', 'view', 'snd', 'app', 'data', 'acct', 'guide', 'onb', 'whatsnew']) box.append(at(k));
+  for (const k of ['view', 'data', 'guide']) at(k).classList.add('gp');
+  for (const k of ['guide', 'onb', 'whatsnew']) at(k).querySelector('span span').remove();
+  const val = () => { const iv = IV(); $('#msSubIv').textContent = [iv.s1, iv.s2, iv.s3, iv.s4, iv.s5].join('・') + '日'; };
+  const old = rMenu; rMenu = function () { old.apply(this, arguments); val(); };
+  val();
+}
+{
+  /* 問題の編集：よく直す名前、メモ、次回だけを出し、残りは2行にたたむ */
+  const lab = q => $(q).closest('.fl'), bd = $('#dEdit .sh-b'), box = $('#eDoneBtn').closest('.row'), hist = $('#eHist').parentElement;
+  const wrap0 = lab('#eSubj').parentElement;
+  for (const q of ['#eSubj', '#eStage', '#eNext']) lab(q).classList.add('er');
+  lab('#eMemo').querySelector('span').textContent = 'メモ';
+  lab('#eNext').querySelector('span').textContent = '次回';
+  hist.classList.add('eh');
+  hist.querySelector('b').textContent = '解いた記録';
+  box.removeAttribute('style');
+  box.className = 'er';
+  box.querySelector('b').remove();
+  const fold = (t, ...e) => { const d = document.createElement('details'); d.className = 'ef'; d.innerHTML = `<summary><span>${t}</span></summary>`; d.append(...e); return d; };
+  const fh = fold('解いた記録', hist), fo = fold('科目・段階・完了', lab('#eSubj'), lab('#eStage'), box);
+  bd.append(lab('#eLabel'), lab('#eMemo'), $('#dEdit .preset-row'), lab('#eNext'), fh, fo);
+  wrap0.hidden = true;
+  const old = openEdit; openEdit = function (id) { old(id); fh.open = fo.open = false; };
+  const rn = renum; renum = function () { rn(); const n = $('#eHist').children.length; fh.querySelector('summary span').textContent = n ? `解いた記録 ${n}回` : '解いた記録'; };
+}
 tmSig = '';
 render();

@@ -3218,9 +3218,12 @@ const A = {
     S.sch = S.sch.filter(x => x.sid !== id);
     delete S.titles[id];
     if (sid === id) sid = S.subj[0].id;
+    // 勉強時間の記録は消さず、いちばん上の科目に付けかえる
+    const moved = (S.study || []).filter(x => x.sid === id);
+    moved.forEach(x => { x.sid = S.subj[0].id; });
     commit();
     rMenu();
-    toast('科目を削除しました', () => {
+    toast(moved.length ? `科目を削除しました。勉強時間${moved.length}件は「${S.subj[0].name}」に移しました` : '科目を削除しました', () => {
       const o = norm(JSON.parse(prev));
       if (o) { R.data[R.active] = o; S = o; commit(); if ($('#dMenu').open) rMenu(); }
     });
@@ -7470,20 +7473,29 @@ Object.assign(A, {
   ststop: () => {
     const r = stRun();
     if (!r) { render(); return; }
+    const kept = { ...r, acc: runMs(r), seg: 0 };
     stSetRun(null);
     tmWake(false);
     if (tmResting(r)) { render(); toast('ポモドーロを終わりました'); return; }
     const e = tmRec(r, runMs(r));
     if (!e) { render(); toast('1分未満だったので、記録しませんでした'); return; }
     commit();
-    toast(`${sub(e.sid).name} ${fmtMin(e.min)}を記録しました${e.min >= 180 ? '。長すぎる時は、記録を押すと直せます' : ''}`, () => { S.study = S.study.filter(x => x.id !== e.id); commit(); });
+    toast(`${sub(e.sid).name} ${fmtMin(e.min)}を記録しました${e.min >= 180 ? '。長すぎる時は、記録を押すと直せます' : ''}`, () => {
+      S.study = S.study.filter(x => x.id !== e.id);
+      if (!stRun()) stSetRun(kept); // 計った時間が消えないように、終わらせた時点で止めた状態に戻す
+      commit();
+    });
   },
   stcancel: () => {
     const run = stRun();
     stSetRun(null);
     tmWake(false);
     render();
-    if (run) toast('計るのをやめました', () => { stSetRun(run); render(); });
+    if (run) toast('計るのをやめました', () => {
+      if (stRun()) { toast('いま計っている分があるので、戻せませんでした'); return; }
+      stSetRun(run);
+      render();
+    });
   },
   tmmode: (id, b) => {
     if (stRun() || !['man', 'sw', 'cd', 'pomo'].includes(id)) return;

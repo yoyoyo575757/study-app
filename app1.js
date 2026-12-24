@@ -3313,13 +3313,23 @@ const A = {
   adel: (id, b) => {
     if (id === R.active) return;
     if (!armDeleteBtn(b)) return;
+    const at = R.profiles.findIndex(p => p.id === id), prof = R.profiles[at], data = R.data[id], delP = R.delP;
     R.profiles = R.profiles.filter(p => p.id !== id);
     delete R.data[id];
     R.delP = [...new Set([...(R.delP || []), id])];
     cloudDelAcct(id);
     commitIdx();
     rMenu();
-    toast('アカウントを削除しました');
+    if (Cloud.ad || !prof || !data) { toast('アカウントを削除しました'); return; } // 同期中は、ほかの端末からも消えるので戻せない
+    toast(`アカウント「${prof.name}」を削除しました`, () => {
+      if (R.data[id] || R.profiles.some(p => p.id === id)) return;
+      R.profiles.splice(Math.min(at, R.profiles.length), 0, prof);
+      R.data[id] = data;
+      if (delP) R.delP = delP; else delete R.delP;
+      commitIdx();
+      if ($('#dMenu').open) rMenu();
+      toast(`アカウント「${prof.name}」を戻しました`);
+    });
   },
   csv: () => dl(`勉強管理_${safeName(pname())}_${today()}.csv`, new Blob([csvOut()], { type: 'text/csv;charset=utf-8' })),
   load: () => { const f = $('#fi'); f.value = ''; f.click(); },

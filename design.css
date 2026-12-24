@@ -220,3 +220,32 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dEdit .ef .eh > .row { justify-content: flex-end !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dEdit .ef > .er:last-child { border-bottom: 0 !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .stag[style*="--c"]::before { width: 4px !important; height: 1.15em !important; border-radius: 2px !important; }
+/* 連続日数の炎：計算で描く炎（.fl-gl）。前の線画は隠す */
+.fl-gl { position: absolute; left: 50%; bottom: -17px; width: 104px; height: 124px; margin-left: -52px; pointer-events: none; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .fl-on .hw-fl { width: 48px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .fl-on .hw-fl > :not(.fl-gl) { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .fl-on.fl-p1:not(.fl-lv0) > b { color: light-dark(#1259d6, #7cc0ff) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .fl-on.fl-p2:not(.fl-lv0) > b { color: light-dark(#9322d8, #e2a6ff) !important; }
+:root[data-theme="dark"] .fl-on { color-scheme: dark; }
+:root[data-theme="light"] .fl-on { color-scheme: light; }
+/* 予定の月：復習が多い日ほど濃くする */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .ch { display: flex !important; align-items: center !important; justify-content: space-between !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-leg, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-d .sc-dots { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-add { width: auto !important; margin: 0 !important; flex: none; min-height: 48px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--ac-text) !important; font-size: 15px !important; }
+#schBody .sc-d .mk { font-size: 12px; font-weight: 700; line-height: 1.4; }
+#schBody .sc-d .mk.ex { color: var(--warn); }
+#schBody .sc-d.on .mk { color: inherit !important; }
+#schBody .sc-d[data-n] { background: color-mix(in srgb, var(--ac) calc(8% + var(--n) * 7%), transparent); }
+#schBody .sc-d.on { background: var(--ac); }
+/* 章を押した時：枠と重なりをなくす */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dQuick { min-height: 0 !important; }
+#qBody .q-memo { padding: 0; background: none; color: var(--mut); font-size: 16px; font-weight: 500; line-height: 1.6; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #qBody .gr { margin-top: 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #qBody .q-next { display: flex !important; justify-content: space-between !important; min-height: 52px; border-bottom: 1px solid var(--line) !important; font-size: 15px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #qBody .q-next .pkb { width: auto !important; min-height: 48px !important; padding-inline: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+#qBody .q-his { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 700; color: var(--mut); }
+#qBody .q-his .hist { flex-wrap: nowrap; gap: 14px; overflow-x: auto; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #qBody .q-his .hist span { flex: none; padding: 0 !important; border: 0 !important; background: none !important; font-size: 14px !important; font-weight: 500; }
+#qBody .q-his .hist em { display: none; }
+#qBody .q-tx { display: flex; justify-content: space-between; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #qBody .q-tx .btn { width: auto !important; min-height: 48px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--ac-text) !important; font-size: 15px !important; }

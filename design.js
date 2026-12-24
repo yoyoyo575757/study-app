@@ -275,5 +275,187 @@
   const old = openEdit; openEdit = function (id) { old(id); fh.open = fo.open = false; };
   const rn = renum; renum = function () { rn(); const n = $('#eHist').children.length; fh.querySelector('summary span').textContent = n ? `解いた記録 ${n}回` : '解いた記録'; };
 }
+{
+  /* 連続日数の炎：線画をやめ、1コマずつ計算で描く。画面に出ている間だけ動かす */
+  const KIND = 'heat'; // real=本物の火 / cel=アニメの火 / heat=続くほど熱い色
+  const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FS = `precision highp float;
+uniform vec2 r; uniform float t, lv, bst, cel, pal, dark;
+float h1(vec2 p){ p=fract(p*vec2(127.1,311.7)); p+=dot(p,p+34.5); return fract(p.x*p.y); }
+float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
+float fb(vec2 p){ float v=0.,a=.5; for(int i=0;i<4;i++){ v+=a*ns(p); p=p*2.03+vec2(11.3,7.7); a*=.5; } return v; }
+vec3 ramp(float k){ // 0=ふち 1=芯
+  vec3 a=vec3(.82,.11,.03),b=vec3(1.,.40,.04),c=vec3(1.,.77,.16),d=vec3(1.,.97,.80);
+  if(pal>1.5){ a=vec3(.42,.08,.86); b=vec3(.78,.22,1.); c=vec3(1.,.62,.96); d=vec3(1.,.95,1.); }
+  else if(pal>.5){ a=vec3(.05,.20,.88); b=vec3(.05,.48,1.); c=vec3(.35,.82,1.); d=vec3(.93,.99,1.); }
+  return k<.38?mix(a,b,k/.38):k<.70?mix(b,c,(k-.38)/.32):mix(c,d,(k-.70)/.30);
+}
+void put(inout vec4 o, vec3 c, float a){ a=clamp(a,0.,1.); o=vec4(c*a+o.rgb*(1.-a), a+o.a*(1.-a)); }
+// 炎の舌1本：根もとは丸く、上ほど細く、ゆらぎながら上がる。中が正、外が負
+float tongue(vec2 p, float cx, float lean, float H, float W, float s, float sp){
+  float y=p.y/H, x=(p.x-cx-lean*y*y)/W;
+  float n1=fb(vec2(x*.9+s,y*1.2-t*1.15*sp)), n2=fb(vec2(x*2.2+s*3.1,y*2.4-t*2.2*sp)), up=smoothstep(.05,1.,y);
+  float X=x+(n1-.47)*1.15*up+(n2-.47)*.55*up;
+  float w=y<.30?.5*sqrt(max(0.,1.-pow((.30-y)/.30,2.))):.5*pow(max(0.,1.-(y-.30)/.72),.86)*(1.-.18*sin((y-.30)*4.4));
+  if(y<0.||y>1.03) return -1.;
+  return (w-abs(X)+(n2-.5)*.20*up)*W;
+}
+float smx(float a,float b,float k){ float h=clamp(.5+.5*(a-b)/k,0.,1.); return mix(b,a,h)+k*h*(1.-h); }
+void main(){
+  float Z=1.292; vec2 p=gl_FragCoord.xy/r.y*Z; p.x-=.5*Z*r.x/r.y; float px=Z/r.y; vec2 ed=min(gl_FragCoord.xy,r-gl_FragCoord.xy)/r.x; float mask=smoothstep(0.,.14,min(ed.x,ed.y)); vec4 o=vec4(0.);
+  float base=.17;
+  if(lv<.5 && cel<.5){ // 0日：くすぶる炭と、細い煙
+    vec2 q=p-vec2(0.,base);
+    float sm=0.; for(int i=0;i<2;i++){ float f=float(i); float y=q.y-.12; float cx=(fb(vec2(y*3.2-t*.42,f*9.))-.5)*.42*smoothstep(0.,.5,y)+(f-.5)*.07; float w=.010+y*.055; sm+=exp(-pow((q.x-cx)/w,2.))*smoothstep(.0,.10,y)*(1.-smoothstep(.22,.50,y))*(.55+.45*ns(vec2(y*7.-t*1.1,f*5.))); }
+    put(o,mix(vec3(.42,.41,.40),vec3(.80,.79,.77),dark),sm*.42*mask);
+    float pulse=.70+.30*sin(t*1.5)*sin(t*.63+1.);
+    float gl=exp(-dot(q*vec2(3.4,6.5),q*vec2(3.4,6.5))); put(o,vec3(1.,.34,.06),gl*.34*pulse*mask);
+    for(int i=0;i<4;i++){ float f=float(i); vec2 c=f<.5?vec2(-.125,.050):f<1.5?vec2(.120,.046):f<2.5?vec2(-.005,.056):vec2(.01,.130); vec2 s=f>2.5?vec2(.100,.052):vec2(.112,.058);
+      float a0=(f-1.4)*.22; vec2 z=q-c; z=mat2(cos(a0),sin(a0),-sin(a0),cos(a0))*z; float e=pow(abs(z.x)/s.x,2.6)+pow(abs(z.y)/s.y,2.6); e+=(fb(z*26.+f*4.)-.5)*.45;
+      float m=1.-smoothstep(.92,1.06,e); float n=fb(z*15.+vec2(f*3.,-t*.10)); float cr=1.-smoothstep(.0,.115,abs(n-.47)); float hot=cr*(.55+.45*ns(vec2(t*.8+f*7.,z.x*9.)))*pulse+smoothstep(.45,1.,e)*.30*pulse*step(z.y,.0);
+      vec3 col=mix(vec3(.17,.14,.13)+.10*smoothstep(0.,.05,z.y),vec3(1.,.30,.04),clamp(hot,0.,1.)); col=mix(col,vec3(1.,.80,.30),smoothstep(.72,1.,hot)); put(o,col,m); }
+    for(int i=0;i<3;i++){ float f=float(i); float l=fract(t*.23+f*.37); vec2 c=vec2((f-1.)*.09+sin(t*1.3+f*4.)*.03*l,base+.14+l*.36); put(o,vec3(1.,.52,.12),(1.-smoothstep(.004,.013*(1.-l*.5),length(p-c)))*(1.-l)*step(.05,l)); }
+    gl_FragColor=o; return;
+  }
+  float pilot=step(lv,.5), k=clamp(lv,0.,4.), H=mix(mix(.455,.57,(k-1.)/3.),.30,pilot)*(1.+.16*bst), W=mix(mix(.40,.50,(k-1.)/3.),.21,pilot)*(1.+.20*bst);
+  float y=(p.y-base)/H, x=p.x/W, sp=1.+.5*bst; vec2 q=p-vec2(0.,base);
+  float n2=fb(vec2(x*2.6+9.,y*2.2-t*2.0*sp)), beat=ns(vec2(t*1.3,2.)), be2=ns(vec2(t*1.1,7.));
+  float d=tongue(q,.0,.04*sin(t*.9),H*(.94+.14*beat),W*.86,3.,sp);
+  if(pilot<.5){ d=smx(d,tongue(q,-W*.19,-W*.20,H*(.50+.26*be2),W*.60,21.,sp),W*.10); d=smx(d,tongue(q,W*.20,W*.22,H*(.70-.24*be2),W*.56,37.,sp),W*.10); }
+  d/=W;
+  float P=pilot>.5?1.:pal; vec3 c0=ramp(.30);
+  float g=exp(-pow(length((p-vec2(0.,base+H*.34))*vec2(1.,.80))/(W*.62),2.)); put(o,c0,g*mask*(cel>.5?.10:.20+.14*dark)*(1.+bst));
+  float heat=clamp(d*1.75+(1.-y)*.26+(n2-.5)*.22,0.,1.);
+  if(cel>.5){
+    float e=px*1.4/W, a=smoothstep(-e,e,d);
+    vec3 c=ramp(.12); float z=1.-y;
+    c=mix(c,ramp(.44),smoothstep(-e,e,d-.055-.05*y)); c=mix(c,ramp(.72),smoothstep(-e,e,d-.165-.16*y)); c=mix(c,ramp(1.),smoothstep(-e,e,d-.275-.40*y));
+    put(o,c,a);
+  } else { float a=smoothstep(-.005,.085,d)*(1.-.35*smoothstep(.55,1.15,y)); put(o,ramp(heat),a); }
+  for(int i=0;i<7;i++){ float f=float(i); if(f>=2.+k*1.3+bst*4.||pilot>.5) break; float s=.42+.22*h1(vec2(f,3.)), q=t*s+h1(vec2(f,8.))*7., l=fract(q), id=floor(q);
+    vec2 c=vec2((h1(vec2(id,f))-.5)*W*.85+sin(l*6.+f*2.+id)*.035+(h1(vec2(f,id))-.5)*.20*l,base+H*(.42+.30*h1(vec2(id,f+2.)))+l*(.26+.10*bst));
+    float R=(cel>.5?.019:.0125)*(1.-l*.75); vec2 z=p-c; float m=cel>.5?1.-smoothstep(R-px,R+px,abs(z.x)*1.25+abs(z.y)*.72):1.-smoothstep(R*.35,R,length(z*vec2(1.25,.75)));
+    put(o,ramp(mix(.62,.18,l)),m*(1.-l*l)*smoothstep(0.,.12,l)); }
+  gl_FragColor=o*(1.-smoothstep(.70,.80,p.y))*mix(1.,smoothstep(0.,.05,ed.x),1.);
+}`;
+  const cv = document.createElement('canvas'), PXW = 104, PXH = 124;
+  cv.className = 'fl-gl';
+  cv.setAttribute('aria-hidden', 'true');
+  let gl = null, U = {}, ok = false, lv = 0, pal = 0, bst = 0, raf = 0, last = 0, clock = 3, box = null, seen = 0;
+  const init = () => {
+    gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+    if (!gl) return false;
+    const pr = gl.createProgram();
+    for (const [ty, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+      const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { if (window.SF_DEMO) console.log(gl.getShaderInfoLog(s)); return false; }
+      gl.attachShader(pr, s);
+    }
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    U = {}; for (const n of ['r', 't', 'lv', 'bst', 'cel', 'pal', 'dark']) U[n] = gl.getUniformLocation(pr, n);
+    return true;
+  };
+  const still = () => reduceMotion() || document.documentElement.getAttribute('data-motion') === 'off';
+  const draw = () => {
+    const q = Math.min(3, window.devicePixelRatio || 1), w = Math.round(PXW * q), h = Math.round(PXH * q);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(U.r, w, h); gl.uniform1f(U.t, KIND === 'cel' ? Math.floor(clock * 15) / 15 : clock); gl.uniform1f(U.lv, lv); gl.uniform1f(U.bst, bst);
+    gl.uniform1f(U.cel, KIND === 'cel' ? 1 : 0); gl.uniform1f(U.pal, pal); gl.uniform1f(U.dark, curTheme() === 'dark' || (curTheme() === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const loop = now => {
+    raf = 0;
+    if (!ok || !cv.isConnected || document.hidden || !cv.offsetParent) return; // 見えていない間は止める
+    if (still()) { bst = 0; draw(); return; }
+    if (now - last >= 31) { // 1秒に約30コマ
+      clock = (clock + Math.min(.1, (now - last) / 1000)) % 600; last = now;
+      bst = Math.max(0, bst - .034);
+      draw();
+    }
+    raf = requestAnimationFrame(loop);
+  };
+  const run = () => {
+    if (!ok || !cv.isConnected) return;
+    if (still()) { bst = 0; draw(); return; }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+  };
+  const flare = () => { if (still() || lv < 1) return; bst = 1; run(); };
+  const mount = () => {
+    const b = $('#hero .hw-streak'), fl = b && b.querySelector('.hw-fl');
+    if (!fl || !ok) return;
+    const n = parseInt(FLP.n ?? b.querySelector('b').textContent, 10) || 0;
+    lv = n <= 0 ? 0 : n < 7 ? 1 : n < 30 ? 2 : n < 100 ? 3 : 4;
+    pal = KIND === 'heat' ? (n >= 30 ? 2 : n >= 7 ? 1 : 0) : KIND === 'cel' && !lv ? 1 : 0;
+    b.classList.add('fl-on', 'fl-p' + pal);
+    if (cv.parentElement !== fl) fl.append(cv);
+    if (box !== b) { box = b; if (b.classList.contains('fl-rise')) flare(); else if (!seen) { seen = 1; bst = .6; } b.addEventListener('pointerdown', flare); }
+    run();
+  };
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = false; if (box) box.classList.remove('fl-on'); }); // 描けない間は、前の線画に戻す
+  cv.addEventListener('webglcontextrestored', () => { ok = init(); box = null; mount(); });
+  ok = init();
+  new MutationObserver(mount).observe($('#hero'), { childList: true });
+  new MutationObserver(run).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion', 'data-theme'] });
+  document.addEventListener('visibilitychange', run);
+  { const sw = switchTab; switchTab = function () { const r = sw.apply(this, arguments); run(); setTimeout(run, 60); return r; }; }
+  mount();
+}
+{
+  /* 予定の月：復習の数を、色の濃さで見せる */
+  const old = rSchMonth;
+  rSchMonth = function () {
+    const t = document.createElement('template');
+    t.innerHTML = old();
+    const q = s => t.content.querySelector(s), byN = (a, b) => a.label.localeCompare(b.label, 'ja', { numeric: true });
+    t.content.querySelectorAll('.sc-d').forEach(c => {
+      const iso = c.dataset.id, sm = c.querySelector('small'), n = sm ? +sm.textContent.slice(1) : 0;
+      if (sm) sm.remove();
+      if (n) { c.dataset.n = n; c.style.setProperty('--n', Math.min(n, 6)); }
+      const w = c.querySelector('.ex') ? ['ex', '試験'] : c.querySelector('.sc-dots i') ? ['', '予定'] : null;
+      if (w) c.insertAdjacentHTML('beforeend', `<span class="mk ${w[0]}">${w[1]}</span>`);
+      if (n) c.setAttribute('aria-label', c.getAttribute('aria-label') + `・復習${n}問`);
+    });
+    // 選んだ日は、週の予定と同じく章の名前を出す
+    const box = q('.sc-list'), rev = q('.sc-list .sc-rev'), past = selD < TD;
+    const list = S.items.filter(i => past ? i.hist.some(h => h.d === selD) : !i.done && !isFresh(i) && (selD === TD ? isDue(i) : i.next === selD)).sort(byN);
+    if (rev) rev.remove();
+    if (list.length) {
+      const none = q('.sc-none'), tag = selD === TD ? 'button' : 'div';
+      if (none) none.remove();
+      box.insertAdjacentHTML('beforeend', `<${tag} class="wn-rev"${selD === TD ? ' type="button" data-act="godue"' : ''}><small>${past ? '解いた' : '復習'} ${list.length}問</small>${list.map(i => `<span><i style="background:${esc(sub(i.sid).color)}"></i>${esc(i.label)}</span>`).join('')}</${tag}>`);
+    }
+    q('.sc-add').textContent = '＋ 予定';
+    q('.sc-add').setAttribute('aria-label', 'この日に予定を追加');
+    box.parentElement.querySelector('.ch').append(q('.sc-add')); // 章が多い日でも隠れないよう、日付の右に置く
+    return t.innerHTML;
+  };
+}
+{
+  /* 章を押した時：名前、メモ、A・B・C を先に出し、ほかは1行ずつにする */
+  const old = rQuick;
+  rQuick = function () {
+    old();
+    const b = $('#qBody'), q = s => b.querySelector(s), acts = q('.q-acts');
+    if (!acts) return;
+    q('.meta').remove();
+    q('.q-hint').remove();
+    const h = q('.hist'), n = q('.q-next'), g = q('.gr');
+    if (g) q('.q-memo, .q-lb:last-of-type') && (q('.q-memo') || q('.q-lb')).after(g);
+    if (n) acts.before(n);
+    if (h) { const r = document.createElement('div'); r.className = 'q-his'; r.innerHTML = '<span>解いた記録</span>'; r.append(h); acts.before(r); h.scrollLeft = h.scrollWidth; }
+    acts.classList.add('q-tx');
+    const f = q('.q-full');
+    f.className = 'btn sm';
+    f.querySelector('span').textContent = '編集';
+    acts.append(f);
+    acts.querySelectorAll('svg').forEach(x => x.remove());
+  };
+}
 tmSig = '';
 render();

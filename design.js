@@ -147,4 +147,92 @@
   }
   $('#aSubj').closest('.fl').querySelector('span').className = 'al-sr'; // 色と科目名で分かるので、見出しは読み上げ用だけ残す
 }
+{
+  /* 記録する：計り方の切り替えをなくし、長さを選ぶだけにする */
+  const prev = rTmMain, box = $('#tmBody');
+  let made = null;
+  const fix = run => {
+    const m = run ? run.mode : tmUi.mode;
+    $('#v-time').classList.add('to-on');
+    const back = (id, t) => `<button type="button" class="to-l" data-act="tomode" data-id="${id}">${t}</button>`;
+    if (run) return;
+    if (m === 'man') { box.insertAdjacentHTML('beforeend', back('sw', '時計で計る')); return; }
+    const v = WH.cd.v, cd = m === 'cd', q = [['sw', '決めない', m === 'sw'], ['25', '25分', cd && v === 25], ['50', '50分', cd && v === 50], ['etc', cd && v !== 25 && v !== 50 ? fmtMin(v) : 'ほか', cd && v !== 25 && v !== 50], ['pomo', 'ポモドーロ', m === 'pomo']];
+    box.querySelector('.tm-face').insertAdjacentHTML('afterend', `<div class="to-q" role="group" aria-label="計る長さ">${q.map(x => `<button type="button" class="${x[2] ? 'on' : ''}" data-act="tomode" data-id="${x[0]}" aria-pressed="${x[2]}">${x[1]}</button>`).join('')}</div>`);
+    if (m === 'sw') $('#tmSub').textContent = '';
+  };
+  rTmMain = function (run) {
+    prev(run);
+    if (box.firstElementChild === made) return; // 作り直されていない時は、そのまま
+    fix(run);
+    made = box.firstElementChild;
+  };
+  A.tomode = id => {
+    if (stRun()) return;
+    if (+id) { whlSet('cd', +id); whlRedraw('cd'); id = 'cd'; }
+    const etc = id === 'etc';
+    if (etc) id = 'cd';
+    if (id === 'cd' || id === 'pomo') tmUi.tk = id;
+    tmUi.mode = id;
+    tmUiSave();
+    tmSig = '';
+    render();
+    if (etc) box.querySelector('.tm-face').click();
+  };
+}
+{
+  /* 手入力：長さをボタンで選び、日付と時刻は1行にたたむ */
+  const prev = rTmMain, box = $('#tmBody');
+  let made = null;
+  let open = false;
+  const paint = () => {
+    const v = WH.man.v, b = box.querySelector('[data-act="tmmanrec"] span');
+    box.querySelectorAll('.tq button').forEach(e => { const on = +e.dataset.id === v; e.classList.toggle('on', on); e.setAttribute('aria-pressed', on); });
+    if (b) b.textContent = v ? `${fmtMin(v)}を記録する` : '記録する';
+  };
+  const fix = run => {
+    const dt = box.querySelector('.tm-dt'), row = box.querySelector('.whl-row');
+    if (!dt) return;
+    const set = tmMan.d || tmMan.at;
+    row.insertAdjacentHTML('beforebegin', `<div class="tq" role="group" aria-label="勉強した時間">${[15, 30, 45, 60, 90, 120].map(m => `<button type="button" data-act="tqset" data-id="${m}">${fmtMin(m)}</button>`).join('')}</div>`);
+    row.querySelector('span').textContent = 'ほかの長さ';
+    if (!set && !open) {
+      dt.hidden = true;
+      box.querySelector('.tm-go').insertAdjacentHTML('beforebegin', '<button type="button" class="tq-dt" data-act="tqdt"><span>今日の、いまの時刻で記録</span><em>変える</em></button>');
+    }
+    box.querySelector('.tm-go').before(...box.querySelectorAll('.tm-dt'));
+    paint();
+  };
+  rTmMain = function (run) {
+    prev(run);
+    if (box.firstElementChild === made) return; // 作り直されていない時は、そのまま
+    fix(run);
+    made = box.firstElementChild;
+  };
+  A.tqset = m => { whlSet('man', WH.man.v === +m ? 0 : m); whlRedraw('man'); };
+  A.tqdt = () => { open = true; tmSig = ''; render(); };
+  const ch = whlChanged, rec = A.tmmanrec;
+  whlChanged = function (k) { ch(k); if (k === 'man') paint(); };
+  A.tmmanrec = () => { if (WH.man.v) open = false; rec(); };
+}
+{
+  /* 記録する：前にやったことの続きを、1回で始める */
+  const prev = rTmToday, host = document.createElement('div');
+  host.id = 'tmAgain';
+  $('#tmToday').before(host);
+  rTmToday = function () {
+    prev();
+    const seen = new Set(), list = [];
+    if (!stRun() && tmUi.mode !== 'man') for (const x of (S.study || []).map((x, i) => ({ x, i })).sort((a, b) => b.x.d.localeCompare(a.x.d) || (b.x.st || '').localeCompare(a.x.st || '') || b.i - a.i).map(o => o.x)) {
+      const k = x.sid + '|' + (x.t || '');
+      if (seen.has(k) || !S.subj.some(s => s.id === x.sid)) continue;
+      seen.add(k);
+      list.push(x);
+      if (list.length === 2) break;
+    }
+    host.innerHTML = list.length ? `<h2>続きから</h2>${list.map(x => { const s = sub(x.sid); return `<button type="button" data-act="stagain" data-id="${esc(x.id)}" aria-label="${esc(s.name)} ${esc(x.t || '')}の続きを始める"><i style="background:${esc(s.color)}"></i><span><b>${esc(x.t || s.name)}</b><small>${x.t ? esc(s.name) + '・' : ''}${x.d === TD ? '今日' : x.d === addD(TD, -1) ? '昨日' : md(x.d)} ${fmtMin(x.min)}</small></span>${TM_IC.go}</button>`; }).join('')}` : '';
+    if (!stRun() && tmUi.mode !== 'man') host.insertAdjacentHTML('beforeend', '<button type="button" class="to-l" data-act="tomode" data-id="man">後から手で記録する</button>');
+  };
+}
+tmSig = '';
 render();

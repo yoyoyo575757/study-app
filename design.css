@@ -103,3 +103,44 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dAdd #aOne[hidden] { display: none !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dAdd:not(.tight) #aLabel { min-height: 66px; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dAdd:not(.tight) #aMemo { min-height: 58px; }
+/* 明るい表示の背景を白に。面の区別は、うすい灰色と線だけでつける（暗い表示は変えない） */
+:root:root:root:root:not([data-theme="dark"]) {
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f3f4f1; --surface-3: #e6e8e3;
+  --fg: #242622; --mut: #5e625b; --sub: #666a63;
+  --line: #e3e6e0; --line-2: #cfd3cb; --bd: #cfd3cb;
+  --on: #ffffff; --hl-on: #ffffff; --seg-thumb: #ffffff; --sg-track: #f1f3ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:root:root:root:not([data-theme]) {
+    --bg: #141814; --surface: #1e241f; --surface-2: #283029; --surface-3: #323b33; --fg: #e8ebe4; --mut: #aab0a4; --sub: #9aa094;
+  }
+}
+/* 記録する：計り方の切り替えをなくし、長さを選ぶだけにする */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time .topstk, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time.to-on #tmBody .mseg { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time .tm-face.idle .tm-bar { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time .tm-face { height: 200px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time .tm-face #tmClock:not(.long) { font-size: 92px !important; }
+.to-q { display: flex; justify-content: space-between; gap: 2px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time .to-q button { min-height: 48px; padding: 0 8px; border: 0; border-bottom: 3px solid transparent; border-radius: 0 !important; background: none; color: var(--mut); font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time .to-q button.on { color: var(--ac-text); border-bottom-color: var(--ac); }
+.to-l { width: 100%; min-height: 48px; border: 0; background: none; color: var(--ac-text); font: inherit; font-size: 15px; font-weight: 700; }
+/* 手入力：長さをボタンで選び、日付と時刻は1行にたたむ */
+.tq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tq button { min-height: 62px; padding: 0 4px; border: 0; border-radius: 14px; background: var(--surface-3); color: var(--fg); font: inherit; font-size: 16px; font-weight: 700; }
+.tq button.on { background: var(--ac); color: var(--on); }
+.tq-dt { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; padding: 0 2px; border: 0; background: none; color: var(--mut); font: inherit; font-size: 14px; }
+.tq-dt em { font-style: normal; font-weight: 700; color: var(--ac-text); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time .tm-dt[hidden] { display: none !important; }
+/* 記録する：前にやったことの続きを、1回で始める */
+#tmAgain h2 { margin: 10px 2px 2px; font-size: 13px; font-weight: 700; color: var(--mut); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time #tmAgain button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 6px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0 !important; background: none; color: var(--fg); font: inherit; text-align: start; }
+#tmAgain i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+#tmAgain span { flex: 1; min-width: 0; display: grid; }
+#tmAgain b { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tmAgain small { font-size: 12.5px; color: var(--mut); }
+#tmAgain svg { flex: none; color: var(--ac); }
+#tmAgain button:active { opacity: .55; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time .tm-face { height: 164px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time #tmAgain .to-l { display: block; min-height: 48px; padding: 0; border: 0; color: var(--ac-text); font-size: 15px; font-weight: 700; text-align: center; }
+/* 背の低い画面でも、続きが見えるようにする */
+@media (max-height: 700px) { :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time .tm-face { height: 112px !important; } :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-time .tm-face #tmClock:not(.long) { font-size: 76px !important; } }

@@ -1,0 +1,97 @@
+/* 本人が選んだデザインの変更（2026-12-24）。app1.js のあとに読み、画面の作り方だけを差しかえる。記録には触れない */
+{
+  /* 今日：数は1回だけ言い、今日やる章をそのまま並べる */
+  const prev = rDash, MAX = 6;
+  let all = false;
+  rDash = function () {
+    prev();
+    const hero = $('#hero');
+    if (!hero || !S.items.length) return;
+    const due = applyFocus(S.items.filter(isDue).sort(byNext)), done = S.items.filter(i => !isDue(i) && i.hist.some(h => h.d === TD)).length, tot = due.length + done;
+    const st = hero.querySelector('.hw-streak');
+    // 科目ごとにまとめる（並びは進捗表の科目の順。科目の中は今までの順）
+    const ord = S.subj.flatMap(s => due.filter(i => sub(i.sid).id === s.id)), many = new Set(ord.map(i => i.sid)).size > 1;
+    // 多い日は6問までにしぼる。科目ごとに順番に1つずつ取り、どの科目も必ず見えるようにする
+    const by = S.subj.map(s => ord.filter(i => sub(i.sid).id === s.id)).filter(l => l.length), take = by.map(() => 0);
+    for (let n = Math.min(MAX, ord.length); n > 0;) by.forEach((l, k) => { if (n > 0 && take[k] < l.length) { take[k]++; n--; } });
+    const few = by.flatMap((l, k) => l.slice(0, take[k])), cnt = id => ord.filter(i => sub(i.sid).id === id).length;
+    let last = '';
+    const rows = (all ? ord : few).map(i => {
+      const s = sub(i.sid), head = many && s.id !== last ? `<h3 class="td-sj"><i style="background:${esc(s.color)}"></i>${esc(s.name)}${ord.length > MAX ? `<small>${cnt(s.id)}問</small>` : ""}</h3>` : '';
+      last = s.id;
+      const g = i.hist.length ? i.hist[i.hist.length - 1].g : '';
+      return head + `<button type="button" class="td-row" data-act="tdq" data-id="${esc(i.id)}"><span><b>${esc(i.label) || '（名前なし）'}</b>${i.memo ? `<small>${esc(i.memo)}</small>` : ''}</span>${g ? `<em class="hg${g}" >前回 ${g}</em>` : ''}</button>`;
+    }).join('');
+    // 終わった日は、次の復習がいつ何問あるかを出す
+    const nx = due.length ? '' : S.items.filter(i => !i.done && !isFresh(i) && i.next > TD).map(i => i.next).sort()[0];
+    const nxt = nx ? `<p class="td-nx">次の復習は${dd(TD, nx) === 1 ? '明日' : md(nx)}、${S.items.filter(i => !i.done && !isFresh(i) && i.next === nx).length}問</p>` : '';
+    hero.innerHTML = `<div class="td-top"><div class="big">${due.length ? `<span>残り</span><b>${due.length}</b><span>問</span>` : `<b class="td-ok">${tot ? '今日の分は終わり' : '今日の復習なし'}</b>`}</div></div>
+      ${tot ? `<div class="td-bar" role="img" aria-label="${tot}問のうち${done}問おわり"><i style="width:${Math.round(done / tot * 100)}%"></i></div>` : ''}
+      ${nxt}${rows ? `<div class="td-list">${rows}</div>` : ''}
+      ${!all && due.length > MAX ? `<button type="button" class="td-more" data-act="tdall">ほか${due.length - MAX}問</button>` : ''}
+      <button type="button" class="btn ${due.length ? 'p' : ''} main-cta" data-act="godue">${due.length ? '復習を始める' : '進捗表を開く'}</button>`;
+    if (st) hero.querySelector('.td-top').appendChild(st);
+  };
+  A.tdq = id => { const i = S.items.find(x => x.id === id); if (i) openQuick(id); };
+  A.tdall = () => { all = true; render(); };
+}
+{
+  /* 進捗表：まだ解いていない章は1行だけにし、押した時だけ A・B・C を出す */
+  const prev = card;
+  let open = '';
+  card = function (i, iv) {
+    if (!isFresh(i) || open === i.id) return prev(i, iv);
+    const id = esc(i.id);
+    return `<article class="pc swr slim fs-row" data-item-id="${id}"><div class="swr-in"><button type="button" class="fs-b" data-act="fsopen" data-id="${id}" aria-expanded="false" aria-label="${esc(i.label)} 未実施。初回を記録"><span>${esc(i.label) || '（名前なし）'}</span><small>未実施</small></button>${moreBtn(i)}</div>${swDel('idel', i.id)}</article>`;
+  };
+  /* 未実施が4章以上つづく所は、次に解く1章だけ見せて、残りをまとめる。検索中はまとめない */
+  const shown = new Set(), box = $('#cardList');
+  const fold = () => {
+    if (box.querySelector('.fs-more') || qTxt.trim()) return;
+    const runs = [];
+    let run = null, other = 0;
+    for (const e of box.querySelectorAll('.pc')) {
+      if (!e.classList.contains('fs-row')) { run = null; other++; continue; }
+      if (!run) runs.push(run = []);
+      run.push(e);
+    }
+    let spare = Math.max(0, 8 - other - runs.length); // 一覧がすかすかにならないよう、全部で8行くらいは見せる
+    for (const r of runs) {
+      const n = 1 + Math.min(spare, r.length - 1);
+      spare -= n - 1;
+      const rest = r.slice(n);
+      if (rest.length < 3 || shown.has(rest[0].dataset.itemId)) continue;
+      rest.forEach(e => e.classList.add('fs-hide'));
+      r[n - 1].insertAdjacentHTML('afterend', `<button type="button" class="fs-more" data-act="fsall" data-id="${esc(rest[0].dataset.itemId)}">未実施をあと${rest.length}章見る</button>`);
+    }
+  };
+  new MutationObserver(fold).observe(box, { childList: true });
+  A.fsall = (id, b) => {
+    shown.add(id);
+    for (let e = b.nextElementSibling; e && e.classList.contains('fs-hide'); e = e.nextElementSibling) e.classList.remove('fs-hide');
+    b.remove();
+  };
+  A.fsopen = id => { open = id; render(); };
+}
+{
+  /* 予定（週）：空の日は低い1行にし、復習は「何問」ではなく章の名前を出す */
+  const prev = rSchWeek;
+  rSchWeek = function () {
+    const t = document.createElement('template');
+    t.innerHTML = prev();
+    t.content.querySelectorAll('.sc-day').forEach(el => {
+      const d = el.querySelector('.sc-dh').dataset.id, none = el.querySelector('.sc-none'), rev = el.querySelector('.sc-rev');
+      if (none) { el.classList.add('wn-empty'); if (d < TD) el.classList.add('wn-past'); none.remove(); }
+      // 過ぎた日は、その日に解いた章を1行で出す
+      const did = d < TD ? S.items.filter(i => i.hist.some(h => h.d === d)).sort((a, b) => a.label.localeCompare(b.label, 'ja', { numeric: true })) : [];
+      if (did.length) el.querySelector('.sc-list').insertAdjacentHTML('beforeend', `<p class="wn-did"><small>${did.length}問</small>${esc(did.map(i => i.label).join('、'))}</p>`);
+      if (!rev) return;
+      const list = S.items.filter(i => !i.done && !isFresh(i) && (d === TD ? isDue(i) : i.next === d)).sort(byNext), tag = d === TD ? 'button' : 'div';
+      if (!list.length) return;
+      rev.outerHTML = `<${tag} class="wn-rev"${d === TD ? ' type="button" data-act="godue"' : ''}><small>復習 ${list.length}問</small>${list.slice(0, 4).map(i => `<span><i style="background:${esc(sub(i.sid).color)}"></i>${esc(i.label)}</span>`).join('')}${list.length > 4 ? `<small>ほか${list.length - 4}問</small>` : ''}</${tag}>`;
+    });
+    if (!t.content.querySelector('.sc-day .swr')) { const h = t.content.querySelector('.swr-hint'); if (h) h.remove(); }
+    return t.innerHTML;
+  };
+}
+render();

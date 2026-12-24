@@ -1,0 +1,50 @@
+/* 本人が選んだデザインの変更（2026-12-24） */
+/* 今日：枠をなくし、数・章の一覧・始めるボタンだけにする */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) :is(#hero, #goalBox .gcard) { background: none !important; border: 0 !important; box-shadow: none !important; padding: 4px 6px !important; gap: 12px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #goalBox .gcard { border-top: 1px solid var(--line) !important; border-radius: 0 !important; padding-top: 10px !important; margin: 0 6px !important; padding-inline: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) :is(#goalBox .gc-stat, #goalBox .gc-link, #goalBox .gc-l-date, #app[data-tab="dash"] ~ #fab) { display: none !important; }
+#goalBox .gc-line { min-height: 44px; justify-content: space-between !important; }
+.td-top { display: flex; align-items: center; justify-content: space-between; }
+.td-top .td-ok { font-size: 26px !important; }
+.td-top .hw-streak { flex-direction: row !important; align-items: center !important; gap: 4px !important; }
+.td-bar { height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.td-bar i { display: block; height: 100%; border-radius: 3px; background: var(--ac); }
+.td-list { display: grid; }
+.td-row { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--fg); font: inherit; text-align: start; }
+.td-sj { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 14px; font-weight: 700; color: var(--mut); }
+.td-sj i { width: 8px; height: 8px; border-radius: 50%; }
+.td-nx { margin: 0; font-size: 16px; color: var(--mut); }
+.td-row > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.td-row b { font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-row small { font-size: 13px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-row em { flex: none; font-size: 13px; font-style: normal; color: var(--mut); }
+.td-row em.hgC { color: var(--warn); }
+.td-row:active { opacity: .6; }
+.td-more { min-height: 44px; border: 0; background: none; color: var(--ac-text); font: inherit; font-weight: 700; }
+.td-sj small { font-size: 13px; font-weight: 400; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .td-row { border-radius: 0 !important; }
+/* 進捗表：未実施の行は、枠も色もつけずに低くする */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .pc.fs-row { background: none !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .pc.fs-row .swr-in { display: flex !important; align-items: center !important; padding: 0 4px 0 16px !important; background: none !important; }
+.fs-b { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; text-align: start; }
+.fs-b span { font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-b small { flex: none; font-size: 13px; color: var(--mut); }
+.fs-b:active { opacity: .6; }
+.fs-hide { display: none !important; }
+.fs-more { min-height: 48px; width: 100%; padding: 0 16px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--ac-text); font: inherit; font-weight: 700; text-align: start; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .fs-more { border-radius: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .fs-b { flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important; overflow: hidden; }
+.fs-b span { min-width: 0; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .pc.fs-row .swr-in { width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .pc.fs-row { min-width: 0 !important; }
+/* 予定（週）：空の日を低く、復習は枠なしの文字だけ */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .sc-day.wn-empty { min-height: 0 !important; padding-block: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .sc-day.wn-empty .sc-dh { flex-direction: row !important; display: flex !important; align-items: baseline !important; justify-content: center !important; gap: 4px !important; min-height: 44px !important; height: 44px !important; padding-block: 11px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .sc-day.wn-empty .sc-dh b { font-size: 16px !important; font-weight: 500 !important; }
+.sc-day.wn-past .sc-dh { opacity: .7; }
+.wn-did { margin: 0; min-height: 44px; font-size: 14px; color: var(--mut); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; line-height: 44px; }
+.wn-did small { margin-inline-end: 8px; font-size: 13px; }
+.wn-rev { display: grid; gap: 5px; width: 100%; min-height: 44px; align-content: center; padding: 4px 0; border: 0; background: none; color: var(--fg); font: inherit; text-align: start; }
+.wn-rev small { font-size: 13px; color: var(--mut); }
+.wn-rev span { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; line-height: 1.35; }
+.wn-rev span i { flex: none; width: 8px; height: 8px; border-radius: 50%; }

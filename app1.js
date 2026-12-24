@@ -83,6 +83,9 @@ const fmtSec = s => {
   return `${Math.floor(s / 60)}:${p2(s % 60)}`;
 };
 
+/* 目標試験の、空でもよい項目。入っている時だけ持つので、前からの記録はそのまま */
+const isHM = s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s), hmS = s => s.replace(/^0/, '');
+const goalEx = x => ({ ...(isHM(x.t) ? { t: x.t } : {}), ...(isISO(x.ap) ? { ap: x.ap } : {}), ...(x.apd === true ? { apd: true } : {}) });
 function fixD(v) {
   const s = String(v ?? '').trim().replace(/[年月.]/g, '/').replace(/日/g, '').replace(/\//g, '-');
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
@@ -460,7 +463,7 @@ function norm(s) {
     m: Math.max(1, Math.min(12, Math.round(+x.m) || 1)),
     t: String(x.t || '予定')
   }));
-  o.goals = A(s.goals).map(x => ({ id: String(x.id || uid('g')), name: String(x.name || '試験'), date: isISO(x.date) ? x.date : '', imp: [1, 2, 3].includes(+x.imp) ? +x.imp : 2 }));
+  o.goals = A(s.goals).map(x => ({ id: String(x.id || uid('g')), name: String(x.name || '試験'), date: isISO(x.date) ? x.date : '', imp: [1, 2, 3].includes(+x.imp) ? +x.imp : 2, ...goalEx(x) }));
   o.tasks = A(s.tasks).map(x => ({ id: String(x.id || uid('t')), t: String(x.t || ''), done: !!x.done }));
   o.guide = A(s.guide).map(x => ({ id: String(x.id || uid('h')), t: String(x.t || ''), d: String(x.d || '') }));
   // 勉強時間の記録：日付・科目・分・メモ
@@ -1488,9 +1491,6 @@ function rMenu() {
       fListEl.innerHTML = FEATS.map(([k, n, d]) => `<div class="tgl"><div><b>${n}</b><div class="mut">${d}</div></div><button type="button" class="sw ${S.feat[k] ? 'on' : ''}" data-act="feat" data-id="${k}" role="switch" aria-checked="${!!S.feat[k]}" aria-label="${n}"></button></div>`).join('');
     }
   }
-  $('#goalList').innerHTML = S.goals.length
-    ? [...S.goals].sort((a, b) => (a.date || '9').localeCompare(b.date || '9')).map(g => `<div class="li"><div class="grow"><b>${esc(g.name)}</b> <span class="mut">${g.date ? `${g.date}（あと${Math.max(0, dd(TD, g.date))}日）` : '日付未設定'}</span></div><button type="button" class="x" data-act="goaldel" data-id="${esc(g.id)}" aria-label="削除">${SVG.x}</button></div>`).join('')
-    : '<div class="mut">まだ登録されていません</div>';
   $('#subjList').innerHTML = S.subj.map(s => `<div class="li"><button type="button" class="cdotbtn" data-act="scolor" data-id="${esc(s.id)}" style="--c:${s.color}" aria-label="科目の色を変える"></button><input value="${esc(s.name)}" data-chg="srn" data-id="${esc(s.id)}" class="grow" aria-label="科目名"><span class="mut" style="white-space:nowrap">${S.items.filter(i => i.sid === s.id).length}問</span><button type="button" class="btn sm danger" data-act="sdel" data-id="${esc(s.id)}">削除</button></div>`).join('');
   $('#acList').innerHTML = R.profiles.map(p => {
     const cur = p.id === R.active, st = R.data[p.id];
@@ -1756,7 +1756,7 @@ function csvOut() {
   S.sch.forEach(x => R2.push(['週間予定', sub(x.sid).name, x.t, x.day, x.s, x.e]));
   S.ev.forEach(e => R2.push(['月間日付予定', '', e.t, '', e.date, '']));
   S.yp.forEach(p => R2.push(['年間予定', '', p.t, p.m, p.y, '']));
-  S.goals.forEach(g => R2.push(['目標試験', g.name, g.date, g.imp || '', '', '']));
+  S.goals.forEach(g => R2.push(['目標試験', g.name, g.date, g.imp || '', g.t || '', `${g.ap || ''}${g.apd ? '|済' : ''}`]));
   R2.push(['勉強時間の目標', S.stGoal || 0, S.stGoalWe != null ? S.stGoalWe : '', '', '', '']);
   (S.study || []).forEach(x => R2.push(['勉強時間', sub(x.sid).name, x.t || '', x.min, x.d, `${x.id}|${x.st || ''}|${x.k || ''}`]));
   R2.push(['復習間隔設定', iv.s1, iv.s2, iv.s3, iv.s4, `${iv.s5}:${iv.c}`]);
@@ -1798,7 +1798,7 @@ function csvIn(txt) {
     } else if (t === '週間予定') st.sch.push({ id: uid('w'), day: +c[3], s: c[4] || '19:30', e: c[5] || '21:00', sid: sb(c[1]), t: c[2] || '予定' });
     else if (t === '月間日付予定') { const d = fixD(c[4]); if (d) st.ev.push({ id: uid('e'), date: d, t: c[2] || '予定' }); }
     else if (t === '年間予定') st.yp.push({ id: uid('y'), y: +c[4] || new Date().getFullYear(), m: +c[3] || 1, t: c[2] || '予定' });
-    else if (t === '目標試験') st.goals.push({ id: uid('g'), name: c[1] || '試験', date: fixD(c[2]), imp: +c[3] || 2 });
+    else if (t === '目標試験') st.goals.push({ id: uid('g'), name: c[1] || '試験', date: fixD(c[2]), imp: +c[3] || 2, ...goalEx({ t: String(c[4] || '').trim().replace(/^(\d):/, '0$1:'), ap: fixD(String(c[5] || '').split('|')[0]), apd: /\|済/.test(c[5] || '') }) });
     else if (t === '勉強時間の目標') { hasStudy = true; st.stGoal = +c[1] || 0; if (String(c[2] || '').trim() !== '') st.stGoalWe = +c[2]; }
     else if (t === '勉強時間') {
       hasStudy = true;
@@ -6417,6 +6417,8 @@ rGoalCard = function (remAll) {
       <span class="gc-l-d">${n === 0 ? '<b>今日</b>' : `あと<b>${n}</b>日`}</span>
       <span class="gc-l-date">${jpDate(e.date)}</span>
      </button>`;
+    const left = e.ap && !e.apd ? dd(TD, e.ap) : -1;
+    h += `<button type="button" class="gc-when" data-act="menu" data-id="goal"><span>${jpDate(e.date)}${e.t ? ` ${hmS(e.t)}から` : ''}</span>${left >= 0 ? `<span class="${left <= 14 ? 'near' : ''}">申し込みは${jpDate(e.ap)}まで${left === 0 ? '（今日）' : `・あと${left}日`}</span>` : ''}</button>`;
     if (imp >= 2) {
       h += `<div class="gc-stat"><span>定着度 <b>${mp}%</b></span>${need ? `<span>残り <b>${remAll}</b>問</span><span>1日 <b>${need}</b>問で一巡</span>` : ''}</div>`;
       if (need && imp === 3 && avg < need) h += `<div class="gc-warn">最近は1日平均${avg.toFixed(1)}問。あと1日${Math.ceil(need - avg)}問ふやすと間に合います</div>`;
@@ -7791,7 +7793,8 @@ Object.assign(A, {
   pkday: id => pkSet(id),
   pkmon: d => { let [y, m] = PK.ym.split('-').map(Number); m += +d; if (m > 12) { m = 1; y++; } if (m < 1) { m = 12; y--; } PK.ym = `${y}-${p2(m)}`; pkCal(); },
   pktime: () => pkSet(p2(Math.floor(WH.tp.v / 60)) + ':' + p2(WH.tp.v % 60)),
-  pknow: () => pkSet(fmtHM(Date.now()))
+  pknow: () => pkSet(fmtHM(Date.now())),
+  pknone: () => pkSet('')
 });
 
 /* ---------- 科目：並べて見せず、押して一覧から選ぶ（科目が増えても選びやすい） ---------- */
@@ -8306,12 +8309,42 @@ rSubjSheet = function () {
   }).join('');
 };
 openSubjSheet = function (colorFor) { subjColorOpen = colorFor || null; A.subjsheet(); };
-rGoalList = function () {
+/* 目標試験の編集：始まる時刻（g.t）、申し込みの締め切り（g.ap）、申し込み済み（g.apd）。どれも空でよい */
+let goalEd = '';
+const goalForm = g => `<form class="gl-ed" data-id="${esc(g.id)}" autocomplete="off">
+  <label class="fl"><span>試験名</span><input name="n" maxlength="60" value="${esc(g.name)}"></label>
+  <div class="gl-2"><label class="fl"><span>試験日</span><input name="d" type="date" value="${esc(g.date)}"></label><label class="fl"><span>始まる時刻</span><input name="t" type="time" data-opt="1" data-def="09:00" value="${esc(g.t || '')}"></label></div>
+  <label class="fl"><span>申し込みの締め切り</span><input name="ap" type="date" data-opt="1" value="${esc(g.ap || '')}"></label>
+  <label class="gl-ck"><input name="apd" type="checkbox"${g.apd ? ' checked' : ''}><span>申し込み済み</span></label>
+  <button class="btn p">保存</button></form>`;
+A.goaled = id => { goalEd = goalEd === id ? '' : id; rGoalList(true); };
+$('#goalList').addEventListener('submit', e => {
+  const f = e.target.closest('.gl-ed');
+  if (!f) return;
+  e.preventDefault();
+  const k = S.goals.findIndex(x => x.id === f.dataset.id), v = n => f.elements[n].value.trim();
+  if (k < 0) return;
+  if (!v('n')) { f.elements.n.focus(); return; }
+  const old = S.goals[k], { t, ap, apd, ...rest } = old;
+  S.goals[k] = { ...rest, name: v('n'), date: fixD(v('d')), ...goalEx({ t: v('t'), ap: v('ap'), apd: f.elements.apd.checked }) };
+  goalEd = '';
+  commit();
+  rGoalList(true);
+  rMenu();
+  toast('目標を保存しました', () => { const i = S.goals.findIndex(x => x.id === old.id); if (i < 0) return; S.goals[i] = old; commit(); rGoalList(true); });
+});
+rGoalList = function (force) {
   const el = $('#goalList');
   if (!el) return;
+  if (force !== true && goalEd && el.querySelector('.gl-ed') && el.querySelectorAll('.gl-row').length === S.goals.length) { // 入力の途中で描き直して、書いた内容を消さない
+    el.querySelectorAll('.impseg button').forEach(b => { const g = S.goals.find(x => x.id === b.dataset.id); b.classList.toggle('on', !!g && (g.imp || 2) === +b.dataset.v); });
+    syncAllPills(el);
+    return;
+  }
   el.innerHTML = S.goals.length
-    ? [...S.goals].sort(impSort).map(g => `<div class="li gl-row swr"><div class="swr-in"><div class="grow" style="min-width:0"><b>${esc(g.name)}</b><div class="mut">${g.date ? `${jpDate(g.date)}・${dd(TD, g.date) >= 0 ? `あと${dd(TD, g.date)}日` : '終了'}` : '日付未設定'}</div></div>
-       <div class="seg impseg">${[3, 2, 1].map(v => `<button type="button" class="${(g.imp || 2) === v ? 'on' : ''}" data-act="goalimp" data-id="${esc(g.id)}" data-v="${v}">${IMP[v][0]}</button>`).join('')}</div></div>${swDel('goaldel', g.id)}</div>`).join('') + '<div class="mut swr-hint">左へスワイプで削除できます。</div>'
+    ? [...S.goals].sort(impSort).map(g => `<div class="li gl-row swr"><div class="swr-in"><div class="grow" style="min-width:0"><b>${esc(g.name)}</b><div class="mut">${g.date ? `${jpDate(g.date)}${g.t ? ` ${hmS(g.t)}から` : ''}・${dd(TD, g.date) >= 0 ? `あと${dd(TD, g.date)}日` : '終了'}` : '日付未設定'}</div>${g.ap ? `<div class="mut">${g.apd ? '申し込み済み' : `申し込みは${jpDate(g.ap)}まで`}</div>` : ''}</div>
+       <button type="button" class="btn sm" data-act="goaled" data-id="${esc(g.id)}" aria-expanded="${goalEd === g.id}">${goalEd === g.id ? '閉じる' : '編集'}</button>
+       <div class="seg impseg">${[3, 2, 1].map(v => `<button type="button" class="${(g.imp || 2) === v ? 'on' : ''}" data-act="goalimp" data-id="${esc(g.id)}" data-v="${v}">${IMP[v][0]}</button>`).join('')}</div></div>${swDel('goaldel', g.id)}</div>${goalEd === g.id ? goalForm(g) : ''}`).join('') + '<div class="mut swr-hint">左へスワイプで削除できます。</div>'
     : '<div class="mut">まだ登録されていません</div>';
   requestAnimationFrame(() => syncAllPills($('#goalList')));
 };
@@ -8563,7 +8596,7 @@ let schWk = 0, SCH = null;
 const scT = (a, b) => `<span class="sc-t"><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span>`;
 function scRows(d) {
   const w = dow(d), h = [];
-  for (const g of S.goals.filter(x => x.date === d)) h.push(`<button type="button" class="sc-in sc-exam" data-act="menu" data-id="goal">${scT('終日')}<i class="sc-bar" style="background:var(--warn)"></i><span class="sc-m"><b>${esc(g.name)}</b><small>試験</small></span></button>`);
+  for (const g of S.goals.filter(x => x.date === d)) h.push(`<button type="button" class="sc-in sc-exam" data-act="menu" data-id="goal">${scT(g.t ? hmS(g.t) : '終日')}<i class="sc-bar" style="background:var(--warn)"></i><span class="sc-m"><b>${esc(g.name)}</b><small>試験</small></span></button>`);
   for (const e of S.ev.filter(x => x.date === d)) h.push(`<div class="swr sc-row"><button type="button" class="swr-in sc-in" data-act="schedit" data-id="e:${esc(e.id)}">${scT('終日')}<i class="sc-bar"></i><span class="sc-m"><b>${esc(e.t)}</b></span></button>${swDel('evdel', e.id)}</div>`);
   for (const x of S.sch.filter(v => v.day === w).sort(bySt)) h.push(`<div class="swr sc-row"><button type="button" class="swr-in sc-in" data-act="schedit" data-id="w:${esc(x.id)}">${scT(esc(x.s), esc(x.e))}<i class="sc-bar" style="background:${sub(x.sid).color}"></i><span class="sc-m"><b>${esc(x.t)}</b><small>毎週・${esc(sub(x.sid).name)}</small></span></button>${swDel('wdel', x.id)}</div>`);
   const n = d === TD ? S.items.filter(isDue).length : d > TD ? S.items.filter(i => !i.done && !isFresh(i) && i.next === d).length : 0;
@@ -9202,11 +9235,11 @@ pkOpen = function (el) {
     PK.ym = v.slice(0, 7);
     pkCal();
   } else {
-    const v = /^\d{2}:\d{2}$/.test(el.value) ? el.value : fmtHM(Date.now());
+    const v = /^\d{2}:\d{2}$/.test(el.value) ? el.value : el.dataset.def || fmtHM(Date.now());
     WH.tp = { v: +v.slice(0, 2) * 60 + +v.slice(3), step: 1, maxH: 23 };
     const col = (kk, u) => `<div class="whl-col" data-k="${kk}" data-u="${u}" tabindex="0" role="spinbutton" aria-label="${u}">${'<div class="whl-i"></div>'.repeat(WH_K * 2 + 1)}</div>`;
     body.innerHTML = `<div class="whl" data-whl="tp" role="group" aria-label="時刻">${col('h', '時')}${col('m', '分')}</div>
-     <div class="whl-btns"><button type="button" class="btn" data-act="pknow">いまの時刻</button><button type="button" class="btn p" data-act="pktime">決定</button></div>`;
+     <div class="whl-btns">${el.dataset.opt ? '<button type="button" class="btn" data-act="pknone">なしにする</button>' : '<button type="button" class="btn" data-act="pknow">いまの時刻</button>'}<button type="button" class="btn p" data-act="pktime">決定</button></div>`;
   }
   openD('dPk');
   if (owl) owlInit(body.querySelector('.owl-col'), owl, Math.max(0, el.selectedIndex));
@@ -9225,7 +9258,7 @@ pkCal = function () {
   }
   h += '<span></span>'.repeat(Math.max(0, 42 - off - days));
   const tdis = (min && t < min) || (max && t > max);
-  h += `</div><div class="pk-foot"><button type="button" class="btn" data-act="pkday" data-id="${t}" ${tdis ? 'disabled' : ''}>今日にする</button></div>`;
+  h += `</div><div class="pk-foot"><button type="button" class="btn" data-act="pkday" data-id="${t}" ${tdis ? 'disabled' : ''}>今日にする</button>${el.dataset.opt && v ? '<button type="button" class="btn" data-act="pkday" data-id="">なしにする</button>' : ''}</div>`;
   $('#pkBody').innerHTML = h;
 };
 {

@@ -166,3 +166,14 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #anaStudy .st-sub { margin-top: 8px !important; padding-top: 8px !important; border-top: 1px solid var(--line) !important; gap: 4px !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #anaStudy .st-sub-h { padding: 0 !important; border: 0 !important; font-size: 13px !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-ana .rc-more > summary { min-height: 44px !important; }
+/* 目標試験：日時と申し込みの締め切り */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #goalBox .gc-when { display: grid !important; gap: 2px !important; width: 100% !important; margin-top: -12px !important; padding: 0 0 6px !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--mut) !important; font: inherit; font-size: 14px !important; text-align: start !important; }
+#goalBox .gc-when .near { color: var(--warn); font-weight: 700; }
+#goalList .gl-ed { display: grid; gap: 12px; padding: 4px 4px 14px; }
+#goalList .gl-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+#goalList .gl-ed .fl, #goalList .gl-ed input { min-width: 0; }
+#goalList .gl-ck { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+#goalList .gl-ck input { width: 22px; height: 22px; accent-color: var(--ac); }
+#goalList .gl-ed .btn { min-height: 48px; }
+#ms-goal:has(.gl-row) #goalList { order: -1; }
+#ms-goal:has(.gl-ed) #gF, #ms-goal:has(.gl-ed) .swr-hint { display: none; }

@@ -8513,7 +8513,7 @@ function rSchWeek() {
   const mon = addD(TD, -((dow(TD) + 6) % 7) + schWk * 7), days = Array.from({ length: 7 }, (_, k) => addD(mon, k));
   return `<div class="sc-nav"><button type="button" class="ib" data-act="schwk" data-id="-1" aria-label="前の週">${PK_IC.l}</button><b>${md(days[0])}（月）〜${md(days[6])}（日）</b><button type="button" class="ib" data-act="schwk" data-id="1" aria-label="次の週">${PK_IC.r}</button></div>
    ${schWk ? '<button type="button" class="btn sm sc-back" data-act="schwk" data-id="0">今週に戻る</button>' : ''}
-   <div class="card sc-week">${days.map(d => `<div class="sc-day${d === TD ? ' td' : ''}"><button type="button" class="sc-dh" data-act="schadd" data-id="${d}" aria-label="${jpDate(d)}に予定を足す"><b>${+d.slice(8)}</b><span>${DN[dow(d)]}${d === TD ? '・今日' : ''}</span></button><div class="sc-list">${scRows(d) || '<div class="sc-none">予定なし</div>'}</div></div>`).join('')}</div>
+   <div class="card sc-week">${days.map(d => `<div class="sc-day${d === TD ? ' td' : ''}"><button type="button" class="sc-dh" data-act="schadd" data-id="${d}" aria-label="${d === TD ? '今日、' : ''}${jpDate(d)}に予定を足す"><b>${+d.slice(8)}</b><span>${DN[dow(d)]}</span></button><div class="sc-list">${scRows(d) || '<div class="sc-none">予定なし</div>'}</div></div>`).join('')}</div>
    <button type="button" class="btn p w sc-add" data-act="schadd">＋ 予定を追加</button>
    <div class="mut swr-hint">日付を押すと、その日に予定を足せます。予定を押すと直せます。左へスワイプで削除。</div>`;
 }
@@ -9955,7 +9955,7 @@ const scNav = (act, ttl, sub, back, la, ra) => `<div class="sc-nav"><button type
 rSchWeek = function () {
   const mon = addD(TD, -((dow(TD) + 6) % 7) + schWk * 7), days = Array.from({ length: 7 }, (_, k) => addD(mon, k));
   return `${scNav('schwk', `${md(days[0])}（月）〜${md(days[6])}（日）`, ['今週', !!schWk], 'schwk', '前の週', '次の週')}
-   <div class="card sc-week">${days.map(d => `<div class="sc-day${d === TD ? ' td' : ''}"><button type="button" class="sc-dh" data-act="schadd" data-id="${d}" aria-label="${jpDate(d)}に予定を足す"><b>${+d.slice(8)}</b><span>${DN[dow(d)]}${d === TD ? '・今日' : ''}</span></button><div class="sc-list">${scRows(d) || '<div class="sc-none">予定なし</div>'}</div></div>`).join('')}</div>
+   <div class="card sc-week">${days.map(d => `<div class="sc-day${d === TD ? ' td' : ''}"><button type="button" class="sc-dh" data-act="schadd" data-id="${d}" aria-label="${d === TD ? '今日、' : ''}${jpDate(d)}に予定を足す"><b>${+d.slice(8)}</b><span>${DN[dow(d)]}</span></button><div class="sc-list">${scRows(d) || '<div class="sc-none">予定なし</div>'}</div></div>`).join('')}</div>
    <button type="button" class="btn p w sc-add" data-act="schadd">＋ 予定を追加</button>
    <div class="mut swr-hint">日付を押すと、その日に予定を足せます。予定を押すと直せます。左へスワイプで削除。</div>`;
 };

@@ -59,3 +59,6 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rt-row .ib { margin: 0 !important; border-color: transparent !important; box-shadow: none !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rt-row .ib:not([aria-expanded="true"]) { background: none !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rt-row + #qBar { margin-top: 10px !important; }
+/* 問題の追加は、どの画面でも右上の＋にそろえる（右下の＋は使わない） */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hdr-add { display: inline-flex !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #fab { display: none !important; }

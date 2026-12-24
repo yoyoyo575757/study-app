@@ -1,7 +1,7 @@
 /* 開く時は index.html だけを確かめる。前と同じ版なら、残りは端末に覚えた分をすぐ使う（速い）。
    新しい版なら、全部をネットから読む。ネットが遅い・つながらない時は、覚えた版で開く。
    このため、何かを変えたら必ず index.html の SF_PWA_VER と、下の CACHE の番号を上げる */
-const CACHE = 'studyflow-v12';
+const CACHE = 'studyflow-v13';
 const FONTS = 'studyflow-fonts'; // 文字の形は版が変わっても残す
 const WAIT = 2500; // これより待たせる時は、覚えた版で開く
 const CORE = ['./', 'index.html', 'app1.js', 'app1.css', 'app2.css', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'pwa.css', 'bell.css', 'bell.js', 'design.css', 'design.js', 'updates-data.js', 'firebase-config.js',

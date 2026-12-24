@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="bell.css">
 <link rel="stylesheet" href="design.css">
 <script>/* ホーム画面アプリ版の印と、新しい版が届いた時の読み直し */
-window.SF_PWA_VER='2026-12-24 l';
+window.SF_PWA_VER='2026-12-24 m';
 (function(){if(!('serviceWorker' in navigator))return;var had=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had||done)return;done=true;/* 入力や画面を開いている途中では読み直さない（次に開いた時に新しい版になる） */var f=document.activeElement;if(document.querySelector('dialog[open]')||(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)))return;location.reload();});})();
 document.addEventListener('DOMContentLoaded',function(){var i=document.getElementById('pwaInfo');if(i&&!document.getElementById('pwaVer')){var d=document.createElement('div');d.id='pwaVer';d.className='mut';d.textContent='アプリの版：'+window.SF_PWA_VER;i.parentNode.insertBefore(d,i.nextSibling);}});</script>
 <div id="app">

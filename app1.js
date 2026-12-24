@@ -2866,6 +2866,18 @@ function finishTab(id, topNav, bnav, prevTopRect, prevBnavRect) {
   onScroll();
 }
 
+/* 編集の取り消し。編集で変えた所だけを戻し、その後に付けた採点や変更は残す */
+function undoEdit(it, was, now) {
+  const J = JSON.stringify, n = now.hist.length;
+  const later = J(it.hist) !== J(now.hist); // 編集の後に採点した
+  for (const k of ['label', 'memo', 'lastSec', 'sid']) if (J(it[k]) === J(now[k])) it[k] = was[k];
+  if (!later) {
+    it.hist = was.hist;
+    for (const k of ['stage', 'next', 'done']) if (it[k] === now[k]) it[k] = was[k];
+  } else if (J(it.hist.slice(0, n)) === J(now.hist)) {
+    it.hist = [...was.hist, ...it.hist.slice(n)];
+  }
+}
 const A = {
   tab: (id, b) => switchTab(id, !!(b && b.closest && b.closest('#bnav'))),
   menu: id => openMenu(id || 'home'),
@@ -3167,11 +3179,11 @@ const A = {
     i.done = edDone;
     closeD('dEdit');
     commit();
-    toast(`保存しました（${i.done ? '完了' : '次回 ' + md(i.next)}）`, JSON.stringify(i) === before ? undefined : () => {
+    const after = JSON.stringify(i);
+    toast(`保存しました（${i.done ? '完了' : '次回 ' + md(i.next)}）`, after === before ? undefined : () => {
       const it = S.items.find(x => x.id === i.id);
       if (!it) return;
-      for (const k of Object.keys(it)) delete it[k];
-      Object.assign(it, JSON.parse(before));
+      undoEdit(it, JSON.parse(before), JSON.parse(after));
       commit();
     });
   },
@@ -3206,7 +3218,7 @@ const A = {
     const cur = IV(), nv = {};
     for (const k of IVK) nv[k] = Math.max(1, Math.min(365, Math.round(+$('#iv_' + k).value || DEF_IV[k])));
     const changed = IVK.some(k => nv[k] !== cur[k]);
-    const snap = S.items.map(i => [i.id, i.stage, i.next]);
+    const snap = S.items.map(i => ({ id: i.id, stage: i.stage, next: i.next }));
     S.iv = nv;
     if (changed) {
       for (const i of S.items) if (i.hist.length) {
@@ -3215,12 +3227,16 @@ const A = {
         i.next = c.next;
       }
     }
+    for (const o of snap) { const i = S.items.find(x => x.id === o.id); o.stage2 = i.stage; o.next2 = i.next; }
     commit();
     rMenu();
     showMenuSect('home');
     toast(changed ? '復習間隔を保存し、全問題の次回予定日を再計算しました' : '復習間隔は変わっていません', changed ? () => {
       S.iv = { ...cur };
-      for (const [id, stage, next] of snap) { const i = S.items.find(x => x.id === id); if (i) { i.stage = stage; i.next = next; } }
+      for (const o of snap) { // 後で採点したり日付を変えたりした問題は、そのまま
+        const i = S.items.find(x => x.id === o.id);
+        if (i && i.stage === o.stage2 && i.next === o.next2) { i.stage = o.stage; i.next = o.next; }
+      }
       commit();
       if ($('#dMenu').open) rMenu();
     } : undefined);
@@ -3663,14 +3679,23 @@ function idb() {
         if (!d.objectStoreNames.contains('img')) d.createObjectStore('img');
         if (!d.objectStoreNames.contains('snap')) d.createObjectStore('snap');
       };
-      r.onsuccess = () => res(r.result);
+      r.onsuccess = () => { r.result.onclose = () => { _idb = null; }; res(r.result); };
       r.onerror = () => rej(r.error);
     } catch (e) { rej(e); }
   });
   _idb.catch(() => { _idb = null; });
   return _idb;
 }
+// iPhone では、アプリを裏に置いている間に保存場所との接続が切れることがある。失敗したら、つなぎ直して1回だけやり直す
 async function idbOp(store, mode, fn) {
+  try { return await idbTry(store, mode, fn); }
+  catch (e) {
+    if (e && e.name === 'QuotaExceededError') throw e;
+    _idb = null;
+    return idbTry(store, mode, fn);
+  }
+}
+async function idbTry(store, mode, fn) {
   const d = await idb();
   return new Promise((res, rej) => {
     const tx = d.transaction(store, mode);

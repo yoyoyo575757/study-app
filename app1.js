@@ -1085,8 +1085,9 @@ function emptyText() {
     const at = [...(here ? [`この科目のほかの絞り込みに${here}問`] : []), ...S.subj.filter(x => x.id !== sid).map(x => [x, hit.filter(i => i.sid === x.id).length]).filter(x => x[1]).map(([x, n]) => `${esc(x.name)}に${n}問`)];
     return at.length ? `ここにはありません<br>${at.join('<br>')}` : '見つかりません';
   }
+  const rest = S.subj.filter(x => x.id !== sid).map(x => [x, S.items.filter(i => i.sid === x.id && isDue(i)).length]).filter(x => x[1]);
   return curF.rule === 'due'
-    ? '今日やる問題なし'
+    ? '今日やる問題なし' + (rest.length ? `<br>残りは ${rest.map(([x, n]) => `${esc(x.name)} ${n}問`).join('、')}` : '')
     : curF.rule === 'all' && !S.items.some(i => i.sid === sid)
       ? '問題なし（右上の ＋ から追加できます）'
       : `「${curF.label}」に該当する問題なし`;

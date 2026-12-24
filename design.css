@@ -219,3 +219,4 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dEdit .ef .eh > .row b { display: none !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dEdit .ef .eh > .row { justify-content: flex-end !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dEdit .ef > .er:last-child { border-bottom: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .stag[style*="--c"]::before { width: 4px !important; height: 1.15em !important; border-radius: 2px !important; }

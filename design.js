@@ -104,4 +104,26 @@
   row.after($('#qBar')); // 検索の欄は、押したボタンのすぐ下に開く
   A.view = (f => (id, b, e) => { f(id, b, e); more.open = false; })(A.view);
 }
+{
+  /* レポート：毎週見る4つだけを並べ、残りは「くわしい数字」にまとめる（中身は減らさない） */
+  const rec = $('#repRec'), body = document.createElement('div');
+  const top = id => { let e = $('#' + id); while (e && e.parentElement !== rec && e.parentElement !== body) e = e.parentElement; return e; };
+  const keep = ['tmWeek', 'anaSubj', 'anaFc', 'anaHeat'].map(top).filter(Boolean), rest = [...rec.children].filter(e => !keep.includes(e));
+  const box = document.createElement('details'), sum = document.createElement('summary');
+  box.className = 'rc-more'; body.className = 'stack'; sum.textContent = 'くわしい数字';
+  const total = document.createElement('div');
+  total.id = 'rcTotal'; total.className = 'card';
+  keep.splice(1, 0, total); // 今日・今月・これまでの合計は、今週の勉強時間のすぐ下に続ける
+  body.append(...rest); box.append(sum, body); rec.append(...keep, box);
+  box.addEventListener('toggle', () => { if (box.open) render(); }); // 閉じている間は幅がないので、開いた時に描き直す
+  const study = rStudyAna, ana = rAna;
+  rStudyAna = function () {
+    study();
+    const st = $('#anaStudy');
+    total.replaceChildren(...st.querySelectorAll(':scope > .rp-sh, :scope > .rp-3, :scope > .mut'));
+    total.querySelector('.rp-sh').textContent = '合計';
+    top('anaStudy').hidden = !st.children.length;
+  };
+  rAna = function () { anaSid = 'all'; ana.apply(this, arguments); }; // レポートはいつも全科目
+}
 render();

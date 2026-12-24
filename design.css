@@ -69,9 +69,6 @@
 .rc-more > summary::after { content: ''; width: 9px; height: 9px; margin-inline-end: 6px; border: solid currentColor; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
 .rc-more[open] > summary::after { transform: rotate(-135deg); }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #anaChips { display: none !important; }
-:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #repRec > .card:has(+ #rcTotal) { border-bottom: 0 !important; padding-bottom: 0 !important; }
-:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rc-more .card[hidden] { display: none !important; }
-:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #anaStudy > .rp-best:first-child { border-top: 0 !important; margin-top: 0 !important; padding-top: 0 !important; }
 /* ボタンや選択肢に付く緑の枠（フォーカスの印）は出さない。文字を入れる欄の印は残す */
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):root :focus-visible:not(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select, [contenteditable="true"]), :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):root .ck input:focus-visible + i { outline: none !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):root :is(.whl-col, .owl-col):focus-visible { box-shadow: none !important; }

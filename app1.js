@@ -1660,10 +1660,12 @@ function openEdit(id) {
   delete b.dataset.arm;
   openD('dEdit');
 }
+const nameKey = t => findText(t).replace(/\s+/g, ''); // 同じ名前かどうかを比べる時の形
 function addItems() {
   const tsid = $('#aSubj').value || S.subj[0].id, g = aGrade, d = fixD($('#aDate').value) || today(), iv = IV();
   sid = tsid;
   const memoVal = $('#aMemo') ? $('#aMemo').value.trim() : '';
+  const have = new Set(S.items.filter(x => x.sid === tsid).map(x => nameKey(x.label)));
   const mk = (label, memo = '') => {
     const hist = g === 'NONE' ? [] : [{ d, g }], c = compute(hist, iv);
     return { id: uid('i'), sid: tsid, label, memo, lastSec: 0, hist, stage: c.stage, next: hist.length ? c.next : today(), done: false };
@@ -1677,7 +1679,7 @@ function addItems() {
     $('#aLabel').value = nx ? nx[1] + (parseInt(nx[2], 10) + 1) + nx[3] : '';
     if ($('#aMemo')) $('#aMemo').value = '';
     commit();
-    toast(`「${l}」を追加 → ${it.hist.length ? '次回 ' + md(it.next) : '最初にA・B・Cを付けた日から復習が始まります'}`, () => {
+    toast(`${have.has(nameKey(l)) ? '同じ名前の問題がもうあります。' : ''}「${l}」を追加 → ${it.hist.length ? '次回 ' + md(it.next) : '最初にA・B・Cを付けた日から復習が始まります'}`, () => {
       S.items = S.items.filter(x => x.id !== it.id);
       commit();
     });
@@ -1691,13 +1693,15 @@ function addItems() {
     const n = b - a + 1;
     if (n > 300) { toast('一度に追加できるのは300問までです'); return; }
     const ids = new Set();
+    let same = 0;
     for (let k = a; k <= b; k++) {
       const it = mk(`${pre}${k}${suf}`);
+      if (have.has(nameKey(it.label))) same++;
       ids.add(it.id);
       S.items.push(it);
     }
     commit();
-    toast(`「${pre}${a}${suf}」〜「${pre}${b}${suf}」の${n}問を追加しました`, () => {
+    toast(`「${pre}${a}${suf}」〜「${pre}${b}${suf}」の${n}問を追加しました${same ? `。うち${same}問は、同じ名前がもうあります` : ''}`, () => {
       S.items = S.items.filter(x => !ids.has(x.id));
       commit();
     });
@@ -7586,6 +7590,16 @@ applyFeatClasses = function () {
 for (let k = TIPS.length - 1; k >= 0; k--) if (['feat', 'handle'].includes(TIPS[k][0])) TIPS.splice(k, 1);
 
 /* ---------- お知らせ：「元に戻す」のボタンは出さない（右上の ↶ から戻せる）。記録した時は、お知らせ自体を出さない ---------- */
+/* 「問題を追加」などの画面を開いている間は、その裏に隠れないように前へ出す。下のボタンに重ならないよう上に置く */
+function raiseToast(t) {
+  if (!t.showPopover) return;
+  const over = $$('dialog[open]').some(d => !d._closeAnim);
+  if (t.hasAttribute('popover')) t.removeAttribute('popover'); // 前の分を下ろす
+  t.classList.toggle('over', over);
+  if (!over) return;
+  t.setAttribute('popover', 'manual');
+  try { t.showPopover(); } catch (e) { t.removeAttribute('popover'); t.classList.remove('over'); }
+}
 {
   const t0 = toast;
   toast = function (msg, undo) {
@@ -7595,6 +7609,7 @@ for (let k = TIPS.length - 1; k >= 0; k--) if (['feat', 'handle'].includes(TIPS[
     t.classList.remove('big');
     clearTimeout(tT);
     if (V41.quiet) { t.hidden = true; return; }
+    raiseToast(t);
     tT = setTimeout(() => { t.hidden = true; undoFn = null; }, 2600);
   };
   const g0 = grade;

@@ -7,3 +7,5 @@
 @media (max-width: 1100px) {
   :is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root) #toast { bottom: calc(74px + var(--pwa-bot)) !important; }
 }
+/* 画面を開いている間のお知らせ：その画面の前、上の端に出す */
+:is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root) #toast.over { top: calc(12px + env(safe-area-inset-top, 0px)) !important; bottom: auto !important; border: 0; overflow: visible; }

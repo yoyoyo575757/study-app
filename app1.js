@@ -1149,8 +1149,6 @@ function rRev() {
      <button type="button" class="fedit-btn" data-act="fltedit" title="絞り込みボタンをカスタマイズ" aria-label="絞り込みボタンをカスタマイズ">${SVG.tune}</button>`;
   }
 
-  const feB = $('#fbarSlot .fedit-btn');
-  if (feB) feB.classList.toggle('dot', (S.sort || 'reg') !== 'reg');
 
   const subjBox = $('#subjChips');
   const prevSubjScroll = subjBox ? subjBox.scrollLeft : 0;

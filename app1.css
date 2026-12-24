@@ -834,7 +834,6 @@ details.gd .gdb { padding: 0 2px 16px; white-space: pre-line; font-size: 14px; c
 .sortopt.on { background: var(--ac-soft); color: var(--ac-text); }
 .sortopt.on::after { content: "✓"; font-weight: 800; }
 .fedit-btn { position: relative; }
-.fedit-btn.dot::after { content: ""; position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 2px var(--surface-2); }
 
 /* backup list */
 .snap { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; }

@@ -115,4 +115,36 @@
   const ana = rAna;
   rAna = function () { anaSid = 'all'; ana.apply(this, arguments); }; // レポートはいつも全科目
 }
+{
+  /* レポートのタイムライン：枠と、くり返す日付をなくす。日付の見出しは、動かしても上に残る */
+  const prev = rTimeline;
+  rTimeline = function () {
+    prev();
+    const box = $('#tlBody'), hint = box.querySelector('.swr-hint');
+    if (hint) { hint.textContent = '左へスワイプで削除'; box.append(hint); } // 消し方はほかに書かれていないので、いちばん下に残す
+    box.querySelectorAll('.tl-t small').forEach(e => e.remove());
+    box.querySelectorAll('.tl-day').forEach(d => { if (d.querySelectorAll('.tl-row').length < 2) d.querySelector('.tl-dh em').remove(); }); // 1件だけの日は、合計が同じ数のくり返しになる
+    const bar = $('#v-ana').firstElementChild; // 上に残る切り替えの段のすぐ下に、日付を止める
+    box.style.setProperty('--tl-top', bar.offsetHeight + (parseFloat(getComputedStyle(bar).top) || 0) + 'px');
+  };
+}
+{
+  /* 進捗表：枠をなくして線だけで区切り、A・B・Cのボタンがある章の「今日」と、ボタンの中の「次回」を省く */
+  const prev = card;
+  card = function () {
+    return prev.apply(this, arguments).replace('<span class="tag due">今日</span>', '').replaceAll('<small>次回 ', '<small>');
+  };
+}
+{
+  /* 問題を追加：問題名をいちばん上に置き、枠をなくして下線だけにする */
+  const f = $('#addF');
+  f.querySelector('.addx-mode').after(f.querySelector('.addx-top'));
+  for (const [id, t] of [['aLabel', '問題名・番号'], ['aMemo', 'メモ']]) {
+    const e = $('#' + id);
+    e.placeholder = t;
+    e.setAttribute('aria-label', t);
+    e.previousElementSibling.remove();
+  }
+  $('#aSubj').closest('.fl').querySelector('span').className = 'al-sr'; // 色と科目名で分かるので、見出しは読み上げ用だけ残す
+}
 render();

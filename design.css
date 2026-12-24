@@ -72,3 +72,34 @@
 /* ボタンや選択肢に付く緑の枠（フォーカスの印）は出さない。文字を入れる欄の印は残す */
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):root :focus-visible:not(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select, [contenteditable="true"]), :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):root .ck input:focus-visible + i { outline: none !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):root :is(.whl-col, .owl-col):focus-visible { box-shadow: none !important; }
+/* タイムライン：線だけの一覧 */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tlBody .ch { margin-bottom: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tlBody .ch .btn { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--ac-text) !important; padding-inline: 4px !important; min-height: 44px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tlBody .tl-day { margin-top: 8px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tlBody .tl-dh { position: sticky; top: var(--tl-top, 0px); z-index: 2; align-items: baseline !important; margin: 0 !important; padding: 14px 4px 6px !important; background: var(--bg) !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tlBody .tl-dh em { color: var(--mut); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tlBody .tl-row { margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tlBody .tl-row + .tl-row { border-top: 1px solid var(--line) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tlBody .tl-in { background: var(--bg) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 6px 4px !important; min-height: 50px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tlBody .tl-t { justify-items: start !important; font-weight: 500 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tlBody .tl-in .sc-bar { width: 8px !important; height: 8px !important; min-height: 0 !important; align-self: center !important; border-radius: 50% !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tlBody .tl-min { font-weight: 700 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tlBody .swr-hint { margin-top: 20px !important; text-align: center; }
+/* 進捗表：線だけの一覧。端数の高さで線が隠れないよう、線は行の内側に引く */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList > .pc:not(.fs-row) { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList > .pc:not(.fs-row) > .swr-in { background: linear-gradient(var(--line), var(--line)) left bottom 1px / 100% 1px no-repeat var(--bg) !important; border-radius: 0 !important; padding: 8px 4px 10px 16px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList > .pc.due > .swr-in { padding: 10px 4px 14px 16px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList { gap: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList .pc-top-actions .tag { background: none !important; padding: 0 !important; font-weight: 500 !important; color: var(--mut) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tblWrap + .fold { margin-top: 0 !important; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+/* 問題を追加：下線だけの欄 */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #addF :is(input:not(.pk-src), .pkb) { background: none !important; border: 0 !important; border-bottom: 1px solid var(--line-2) !important; border-radius: 0 !important; box-shadow: none !important; padding-inline: 2px !important; min-height: 48px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #addF input:not(.pk-src):focus { border-bottom-color: var(--ac) !important; box-shadow: 0 1px 0 var(--ac) !important; outline: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #addF #aLabel { font-size: 21px !important; font-weight: 700; min-height: 56px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #addF .addx-top { align-items: end; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #addF .preset-row .btn { background: none !important; border: 0 !important; box-shadow: none !important; padding-inline: 2px 12px !important; color: var(--ac-text) !important; font-weight: 500 !important; min-height: 44px; }
+.al-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dAdd:not(.tight) #aOne { display: grid; gap: 14px !important; align-content: space-between; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dAdd #aOne[hidden] { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dAdd:not(.tight) #aLabel { min-height: 66px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dAdd:not(.tight) #aMemo { min-height: 58px; }

@@ -177,3 +177,8 @@
 #goalList .gl-ed .btn { min-height: 48px; }
 #ms-goal:has(.gl-row) #goalList { order: -1; }
 #ms-goal:has(.gl-ed) #gF, #ms-goal:has(.gl-ed) .swr-hint { display: none; }
+
+/* 科目の色：丸をやめ、細い縦の線にする */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .sdot, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .td-sj > i, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmAgain button > i, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .wn-rev span > i, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .tl-in .sc-bar { width: 4px !important; height: 1.15em !important; min-height: 0 !important; border-radius: 2px !important; align-self: center !important; flex: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .sdot { vertical-align: -0.2em !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .tl-in > .sc-bar { width: 4px !important; height: 1.15em !important; border-radius: 2px !important; }

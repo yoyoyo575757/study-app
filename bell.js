@@ -12,19 +12,32 @@
     btn.classList.toggle('has-new', n > 0);
     btn.setAttribute('aria-label', n ? `更新のお知らせ（まだ見ていない更新 ${n}件）` : '更新のお知らせ');
   }
-  function when(at) {
-    const m = /^(\d+)-(\d+)-(\d+) (\d+):(\d+)$/.exec(at);
-    if (!m) return at;
-    const wd = '日月火水木金土'[new Date(+m[1], m[2] - 1, +m[3]).getDay()];
-    return `${+m[1]}年${+m[2]}月${+m[3]}日（${wd}） ${+m[4]}:${m[5]}`;
+  const reload = document.getElementById('updReload');
+  const hm = at => at.slice(11).replace(/^0/, '');
+  function day(at) {
+    const iso = at.slice(0, 10), [y, m, d] = iso.split('-').map(Number);
+    const near = iso === TD ? '今日 ' : iso === addD(TD, -1) ? '昨日 ' : '';
+    return `${near}${m}月${d}日（${'日月火水木金土'[new Date(y, m - 1, d).getDay()]}）`;
   }
+  const first = t => (/^.*?。/.exec(t || '') || [t || ''])[0]; // 閉じている時は、最初の1文だけ
+  const isNew = '<em class="upd-new">新着</em>';
   const row = (k, v) => v ? `<div class="upd-r"><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
+  function rows(us, seen) {
+    let last = '';
+    return us.map(u => {
+      const d = day(u.at), head = d === last ? '' : `<h3 class="upd-d">${d}</h3>`, items = u.items || [];
+      last = d;
+      return `${head}<details class="upd"><summary><time>${esc(hm(u.at))}${u.at > seen ? isNew : ''}</time><b>${esc(u.title)}</b><span class="upd-s">${esc(first((items[0] || {}).now))}</span></summary>
+        ${items.map(i => `<section><h4>${esc(i.t)}</h4><dl>${row('前', i.was)}${row('今', i.now)}${row('理由', i.why)}${row('使い方', i.how)}</dl></section>`).join('')}</details>`;
+    }).join('');
+  }
+  const more = (name, us, seen) => us.length ? `<details class="upd-m"><summary><span>${name} ${us.length}件${us.some(u => u.at > seen) ? isNew : ''}</span></summary>${rows(us, seen)}</details>` : '';
+  // 見た目や使い方が変わったものを先に出し、不具合の直し（fix: 1）は下にまとめる
   function render(seen) {
-    body.innerHTML = list.map(u => `<article class="upd">
-      <p class="upd-at"><time>${esc(when(u.at))}</time>${u.at > seen ? '<span class="upd-new">新着</span>' : ''}</p>
-      <h3>${esc(u.title)}</h3>
-      ${(u.items || []).map(i => `<section><h4>${esc(i.t)}</h4><dl>${row('前', i.was)}${row('今', i.now)}${row('理由', i.why)}${row('使い方', i.how)}</dl></section>`).join('')}
-    </article>`).join('') || '<p class="mut">まだ更新はありません。</p>';
+    const key = list.filter(u => !u.fix), fix = list.filter(u => u.fix);
+    body.innerHTML = rows(key.slice(0, 5), seen) + more('前の更新', key.slice(5), seen) + more('不具合の直し', fix, seen) || '<p class="mut">まだ更新はありません。</p>';
+    body.append(reload);
+    body.scrollTop = 0;
   }
   btn.addEventListener('click', () => {
     render(getSeen());
@@ -32,6 +45,6 @@
     mark();
     openD('dUpd');
   });
-  document.getElementById('updReload').addEventListener('click', () => location.reload());
+  reload.addEventListener('click', () => location.reload());
   mark();
 })();

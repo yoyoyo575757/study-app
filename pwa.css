@@ -9,3 +9,24 @@
 }
 /* 画面を開いている間のお知らせ：その画面の前、上の端に出す */
 :is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root) #toast.over { top: calc(12px + env(safe-area-inset-top, 0px)) !important; bottom: auto !important; border: 0; overflow: visible; }
+/* 設定は画面いっぱいなので、上に出すと「戻る」が隠れる。下に出す */
+:is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root) #toast.over.low { top: auto !important; bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; }
+#toast.over { pointer-events: none; }
+/* 明るい・暗いを切り替える間だけ、色の変化を一度にする */
+:is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(.th-sw) :is(*, *::before, *::after) { transition: none !important; }
+/* 幅の狭い画面で、中身に押されて画面が右へはみ出さないようにする */
+.stack { grid-template-columns: minmax(0, 1fr); }
+.tm-face { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 350px) {
+  .sc-ttl b { font-size: 15px; }
+  .sc-ttl { padding: 0; }
+  :is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root) #v-time .to-q button { padding: 0 3px; }
+}
+/* すぐ下が隠れている切り替えに、線だけ残さない */
+.tgl:has(+ .hap-help), .tgl:has(+ [data-act="tipsreset"]) { border-bottom: 0; }
+@media (max-width: 350px) {
+  :is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root) .gr { gap: 5px; }
+  :is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root) .gr > .gb { padding-left: 4px !important; padding-right: 2px !important; column-gap: 4px !important; }
+  :is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root) .gr > .gb em { font-size: 13px; }
+  :is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root):is(#_, :root) .gr > .gb small { font-size: 11px; }
+}

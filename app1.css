@@ -1227,7 +1227,7 @@ dialog#dOnb[open] { animation-duration: 0.45s !important; }
 .hchips .chip.on .n { opacity: 0.6; }
 
 /* quick sheet */
-dialog#dQuick { width: min(520px, 96vw); }
+dialog#dQuick { width: min(520px, 100vw); }
 .q-grab { flex: none; padding: 6px 0 2px; cursor: grab; touch-action: none; }
 .q-lb { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.3; word-break: break-word; }
 .q-memo { justify-self: start; }
@@ -1867,7 +1867,7 @@ details.fold > summary .sum-r { font-size: 13px; }
 .st-week span { font-size: 13px; color: var(--mut); }
 .st-sub { margin-top: 14px; display: grid; gap: 8px; }
 .st-sub-h { font-size: 13.5px; font-weight: 700; color: var(--mut); padding-bottom: 6px; border-bottom: 1px solid var(--fg); }
-.st-sub-r { display: grid; grid-template-columns: 7em minmax(40px, 1fr) 6.5em; align-items: center; gap: 10px; font-size: 14px; }
+.st-sub-r { display: grid; grid-template-columns: 6em minmax(40px, 1fr) 9.4em; align-items: center; gap: 10px; font-size: 14px; }
 .st-sub-r b { text-align: right; }
 .st-sub-n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-bar { height: 6px; background: var(--surface-2); border-radius: 1px; overflow: hidden; }

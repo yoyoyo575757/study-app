@@ -1437,15 +1437,26 @@ const SECT_TITLES = {
 function curTheme() {
   try { return localStorage.getItem(LS_TH) || 'light'; } catch (e) { return 'light'; }
 }
+/* 画面のいちばん上（時計の所）の色を、背景に合わせる */
+function syncBarColor() {
+  const m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(document.body).backgroundColor;
+  if (m && /^rgb/.test(c) && !/, 0\)$/.test(c)) m.content = c;
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => requestAnimationFrame(syncBarColor));
 function setTheme(th) {
   const r = document.documentElement;
+  r.classList.add('th-sw'); // 文字と面の色がずれて変わり、途中で文字が消えて見えるのを防ぐ
+  clearTimeout(setTheme.t);
+  setTheme.t = setTimeout(() => r.classList.remove('th-sw'), 120);
   if (th === 'light' || th === 'dark') r.setAttribute('data-theme', th);
   else r.removeAttribute('data-theme');
   try { localStorage.setItem(LS_TH, th); } catch (e) {}
   rMenu();
-  toast(th === 'dark' ? '背景をダークカラーに設定しました' : th === 'light' ? '背景をホワイトに設定しました' : '背景を端末の自動設定に合わせました');
+  syncBarColor();
 }
 function showMenuSect(sect) {
+  const mb = $('#menuBody');
+  if (menuSect === 'home' && mb && $('#dMenu').open) showMenuSect.y = mb.scrollTop;
   menuSect = SECT_TITLES[sect] ? sect : 'home';
   $('#menuTitle').textContent = SECT_TITLES[menuSect];
   for (const k of Object.keys(SECT_TITLES)) {
@@ -1456,7 +1467,7 @@ function showMenuSect(sect) {
   const curPane = $('#ms-' + menuSect);
   if (curPane) animateSoftSwap(curPane, sect === 'home' ? -1 : 1);
   const b = $('#menuBody');
-  if (b) b.scrollTop = 0;
+  if (b) b.scrollTop = menuSect === 'home' && $('#dMenu').open ? showMenuSect.y || 0 : 0;
 }
 function openMenu(sect = 'home') {
   const iv = IV();
@@ -2118,6 +2129,13 @@ function toast(msg, undo) {
   clearTimeout(tT);
   tT = setTimeout(() => { t.hidden = true; undoFn = null; }, undoFn ? 6000 : 3200);
 }
+/* 設定で次のボタンを押したら、前の操作のお知らせは片づける（「元に戻す」が付いている時は残す） */
+document.addEventListener('click', e => {
+  const t = $('#toast');
+  if (t.hidden || undoFn || !e.target.closest || !e.target.closest('#dMenu button') || t.contains(e.target)) return;
+  clearTimeout(tT);
+  t.hidden = true;
+}, true);
 function bindAntiBounce(el) {
   if (!el) return;
   el.addEventListener('touchstart', () => {
@@ -6203,7 +6221,7 @@ Object.assign(A, {
   homesub: id => { homeSid = id; render(); },
   qfull: () => { closeD('dQuick'); openEdit(qId); },
   addopen: () => openAdd(),
-  fsize: id => { try { localStorage.setItem('sf_fs', id); } catch (e) {} applyFs(); toast('文字の大きさを変更しました'); },
+  fsize: id => { try { localStorage.setItem('sf_fs', id); } catch (e) {} applyFs(); },
   tipsreset: () => { R.tipsSeen = {}; R.firstDay = TD; saveLocal(); closeD('dMenu'); toast('使い方のヒントをもう一度表示します'); scheduleTip(); }
 });
 for (const k of ['actdone', 'actlater', 'sw']) {
@@ -7690,6 +7708,7 @@ function raiseToast(t) {
   const over = $$('dialog[open]').some(d => !d._closeAnim);
   if (t.hasAttribute('popover')) t.removeAttribute('popover'); // 前の分を下ろす
   t.classList.toggle('over', over);
+  t.classList.toggle('low', !!$$('dialog[open]').some(d => d.id === 'dMenu' && !d._closeAnim) && !$$('dialog[open]').some(d => d.id !== 'dMenu' && !d._closeAnim));
   if (!over) return;
   t.setAttribute('popover', 'manual');
   try { t.showPopover(); } catch (e) { t.removeAttribute('popover'); t.classList.remove('over'); }
@@ -8316,7 +8335,7 @@ rFltEdit = function () {
 };
 
 /* ---------- 設定：科目・音と振動・使い方ガイドも、設定の中で開く ---------- */
-Object.assign(SECT_TITLES, { home: '設定', subj: '科目・単元', goal: '目標', app: '通知・アプリ化', iv: '復習間隔（日数）', data: 'バックアップ・同期', view: '表示', acct: 'アカウント切替', snd: '音と振動', gd: '使い方ガイド' });
+Object.assign(SECT_TITLES, { home: '設定', subj: '科目・単元', goal: '目標', app: '通知', iv: '復習間隔', data: 'バックアップ', view: '表示', acct: 'アカウント', snd: '音と振動', gd: '使い方ガイド' });
 function gdReset() { gdOpen = 'daily'; const q = $('#gdQ'); if (q) q.value = ''; }
 {
   const s0 = showMenuSect;
@@ -8407,7 +8426,7 @@ rGoalList = function (force) {
 function rSnd() {
   const o = stOpt(), cur = tmSndId(), box = $('#sndList');
   if (!box) return;
-  box.innerHTML = TM_SNDS.map(x => `<div class="snd-row${x[0] === cur ? ' on' : ''}"><button type="button" class="snd-pick" data-act="tmtone" data-id="${x[0]}" aria-pressed="${x[0] === cur}"><span class="pk-chk">${x[0] === cur ? SVG.check : ''}</span><span class="grow">${x[1]}</span></button><button type="button" class="ib snd-play" data-act="sndplay" data-id="${x[0]}" aria-label="${x[1]}を、ためしに鳴らす">${SVG.play}</button></div>`).join('');
+  if (box.dataset.cur !== cur || !box.firstChild) { box.dataset.cur = cur; box.innerHTML = TM_SNDS.map(x => `<div class="snd-row${x[0] === cur ? ' on' : ''}"><button type="button" class="snd-pick" data-act="tmtone" data-id="${x[0]}" aria-pressed="${x[0] === cur}"><span class="pk-chk">${x[0] === cur ? SVG.check : ''}</span><span class="grow">${x[1]}</span></button><button type="button" class="ib snd-play" data-act="sndplay" data-id="${x[0]}" aria-label="${x[1]}を、ためしに鳴らす">${SVG.play}</button></div>`).join(''); }
   const b = $('#tmSw-snd');
   if (b) { b.classList.toggle('on', !!o.snd); b.setAttribute('aria-checked', !!o.snd); }
   const h = $('#hapSw');
@@ -8981,7 +9000,7 @@ function fxEnterRing(r) {
 }
 {
   const render0 = render;
-  render = function (a) { render0(a); fxAfterRender(); };
+  render = function (a) { if (a !== true) $$('.fx-in').forEach(e => e.classList.remove('fx-in')); render0(a); fxAfterRender(); };
   const finishTab0 = finishTab;
   finishTab = function (id, ...rest) { finishTab0(id, ...rest); fxEnter(id); };
   /* 問題を追加：文字を大きくしていて入りきらない時だけ、詰めた形にする */
@@ -9508,7 +9527,7 @@ function rpPlay() {
   if (!v || tab !== 'ana' || repMode !== 'rec' || reduceMotion() || !('IntersectionObserver' in window)) return;
   v.classList.add('rp-anim');
   RP.io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { if (RP.io) RP.io.unobserve(e.target); rpKick(e.target); } }, { threshold: 0.1 });
-  $$('#repRec .card').forEach(c => RP.io.observe(c));
+  $$('#repRec .card').forEach(c => { const b = c.getBoundingClientRect(); if (b.height && b.top < innerHeight && b.bottom > 0) rpKick(c); else RP.io.observe(c); });
 }
 (() => {
   const rec = $('#repRec'), hero = $('#tmWeek'), st = $('#anaStudy');
@@ -10186,6 +10205,7 @@ setTimeout(() => { try { fxAfterRender(); fxEnter(tab); } catch (e) {} }, 120);
   render();
   onScroll();
   extInit();
+  syncBarColor();
 })();
 
 /* ---------- 黒い吹き出しの使い方ヒント（「右下の＋で…」など）は出さない ---------- */

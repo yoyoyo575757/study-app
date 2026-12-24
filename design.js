@@ -94,4 +94,14 @@
     return t.innerHTML;
   };
 }
+{
+  /* 進捗表：上の3段を2段に。検索と「…」を科目の横へ移し、カード／表の切り替えは「…」の中へ */
+  const chips = $('#subjChips'), more = $('#lhMore'), row = document.createElement('div');
+  row.className = 'rt-row';
+  chips.before(row);
+  row.append(chips, $('#qBtn'), more);
+  more.querySelector('.lh-pop').prepend($('#viewSeg'));
+  row.after($('#qBar')); // 検索の欄は、押したボタンのすぐ下に開く
+  A.view = (f => (id, b, e) => { f(id, b, e); more.open = false; })(A.view);
+}
 render();

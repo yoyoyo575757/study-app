@@ -48,3 +48,14 @@
 .wn-rev small { font-size: 13px; color: var(--mut); }
 .wn-rev span { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; line-height: 1.35; }
 .wn-rev span i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+/* 進捗表：科目・検索・「…」を1段に並べ、残り◯問の段をなくす */
+.rt-row { display: flex; align-items: center; gap: 8px; }
+.rt-row #subjChips { flex: 1; min-width: 0; }
+.rt-row .ib { flex: none; }
+.rt-row .lh-more { position: relative; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-rev .lh { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rt-row { margin-bottom: 2px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rt-row #subjChips { margin: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rt-row .ib { margin: 0 !important; border-color: transparent !important; box-shadow: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rt-row .ib:not([aria-expanded="true"]) { background: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rt-row + #qBar { margin-top: 10px !important; }

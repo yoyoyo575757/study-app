@@ -8757,7 +8757,25 @@ function schOpen(o) {
   SCH = Object.assign({ id: null, kind: 'e', t: '', date: TD, days: [dow(TD)], s: '19:30', e: '21:00', sid: S.subj.some(s => s.id === sid) ? sid : S.subj[0].id, y: calY, m: calM }, o);
   rSchForm();
   openD('dSch');
+  schRead();
+  schWas = JSON.stringify(SCH);
 }
+/* 書いたまま保存せずに閉じた時は、↶ で入力を戻せるようにする（問題の編集と同じ） */
+let schWas = ''; // 開いた時の入力。保存や削除で閉じる時は空にする
+$('#dSch').addEventListener('close', () => {
+  const was = schWas;
+  schWas = '';
+  if (!SCH || !was) return;
+  schRead();
+  const f = JSON.parse(JSON.stringify(SCH));
+  if (!String(f.t || '').trim() || JSON.stringify(f) === was) return;
+  toast('保存せずに閉じました。右上の ↶ で入力を戻せます', () => {
+    if (f.id && !(f.kind === 'e' ? S.ev : f.kind === 'w' ? S.sch : S.yp).some(x => x.id === f.id)) f.id = null; // 元の予定が消えていたら、新しい予定として開く
+    if ($('#dUndo').open) closeD('dUndo');
+    schOpen(f);
+    schWas = was; // もう一度閉じても、また戻せる
+  });
+});
 Object.assign(A, {
   smode: id => { if (smode === id || !['w', 'm', 'y'].includes(id)) return; smode = id; render(); syncPill($('#schSeg')); scr.scrollTop = 0; },
   schwk: d => { schWk = +d ? schWk + (+d) : 0; render(); },
@@ -8811,11 +8829,12 @@ Object.assign(A, {
       if (o.id) { const x = S.yp.find(v => v.id === o.id); if (x) Object.assign(x, { y: o.y, m: o.m, t }); }
       else S.yp.push({ id: uid('y'), y: o.y, m: o.m, t });
     }
+    schWas = '';
     closeD('dSch');
     commit();
     toast(o.id ? '予定を直しました' : '予定を追加しました');
   },
-  schdelx: () => { const o = SCH; closeD('dSch'); if (!o || !o.id) return; (o.kind === 'e' ? A.evdel : o.kind === 'w' ? A.wdel : A.ypdel)(o.id); }
+  schdelx: () => { const o = SCH; schWas = ''; closeD('dSch'); if (!o || !o.id) return; (o.kind === 'e' ? A.evdel : o.kind === 'w' ? A.wdel : A.ypdel)(o.id); }
 });
 
 /* ---------- 使い方ガイド（今の画面に合わせて書き直した） ---------- */
@@ -8842,7 +8861,7 @@ guideSections = function () {
       ${ivRow('段階5', `${nd(iv.s5)}<small>そのまま</small>`, nd(iv.s2), down(nd(iv.c), 4))}</table></div>
       <p class="g-tip">間隔は「設定 → 復習間隔」で変えられます。もう復習しなくてよい問題は「完了」にすると、復習に出てこなくなります。</p>`],
     ['add', '#3b82f6', GI('<path d="M12 5v14M5 12h14"/>'), '問題を追加する', `
-      <ul><li><b>＋ ボタン</b>（「今日」は右下、「進捗表」は右上にあります）から追加します。</li>
+      <ul><li><b>＋ ボタン</b>（画面の右上）から追加します。</li>
       <li><b>1問ずつ</b>：名前（例：問3）を入れて「追加する」。続けて追加すると、番号が自動で1つ進みます。</li>
       <li><b>連番でまとめて</b>：「例題1〜例題25」のように、最大300問を一度に登録できます。</li>
       <li><b>初回の出来</b>：もう解いた問題なら A・B・C を、まだなら「まだ」を選びます。「まだ」の問題は、最初に A・B・C を付けた日から復習が始まります。</li></ul>`],

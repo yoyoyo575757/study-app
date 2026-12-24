@@ -3155,18 +3155,25 @@ const A = {
   esave: () => {
     const i = S.items.find(x => x.id === edId);
     if (!i) { closeD('dEdit'); return; }
-    const l = $('#eLabel').value.trim();
+    const before = JSON.stringify(i), l = $('#eLabel').value.trim();
     if (l) i.label = l;
     i.memo = ($('#eMemo').value || '').trim().slice(0, MEMO_MAX);
     i.lastSec = Math.max(0, Math.round(+$('#eSec').value || 0));
     i.sid = $('#eSubj').value || i.sid;
-    i.hist = sortH(readHist());
+    const nh = sortH(readHist()), sig = a => a.map(h => h.d + h.g).join();
+    if (sig(nh) !== sig(i.hist)) i.hist = nh; // 履歴を直していない時は、採点の取り消しに使う情報を残す
     i.stage = Math.max(0, Math.min(5, +$('#eStage').value || 0));
     i.next = fixD($('#eNext').value) || today();
     i.done = edDone;
     closeD('dEdit');
     commit();
-    toast(`保存しました（${i.done ? '完了' : '次回 ' + md(i.next)}）`);
+    toast(`保存しました（${i.done ? '完了' : '次回 ' + md(i.next)}）`, JSON.stringify(i) === before ? undefined : () => {
+      const it = S.items.find(x => x.id === i.id);
+      if (!it) return;
+      for (const k of Object.keys(it)) delete it[k];
+      Object.assign(it, JSON.parse(before));
+      commit();
+    });
   },
   edel: (_, b) => {
     if (!armDeleteBtn(b)) return;
@@ -3199,6 +3206,7 @@ const A = {
     const cur = IV(), nv = {};
     for (const k of IVK) nv[k] = Math.max(1, Math.min(365, Math.round(+$('#iv_' + k).value || DEF_IV[k])));
     const changed = IVK.some(k => nv[k] !== cur[k]);
+    const snap = S.items.map(i => [i.id, i.stage, i.next]);
     S.iv = nv;
     if (changed) {
       for (const i of S.items) if (i.hist.length) {
@@ -3210,7 +3218,12 @@ const A = {
     commit();
     rMenu();
     showMenuSect('home');
-    toast('復習間隔を保存し、全問題の次回予定日を再計算しました');
+    toast(changed ? '復習間隔を保存し、全問題の次回予定日を再計算しました' : '復習間隔は変わっていません', changed ? () => {
+      S.iv = { ...cur };
+      for (const [id, stage, next] of snap) { const i = S.items.find(x => x.id === id); if (i) { i.stage = stage; i.next = next; } }
+      commit();
+      if ($('#dMenu').open) rMenu();
+    } : undefined);
   },
   goaldel: id => { const k = S.goals.findIndex(g => g.id === id); if (k < 0) return; const [x] = S.goals.splice(k, 1); commit(); rMenu(); toast('目標を削除しました', () => { S.goals.splice(Math.min(k, S.goals.length), 0, x); commit(); if ($('#dMenu').open) rMenu(); }); },
   sdel: (id, b) => {

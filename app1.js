@@ -1081,7 +1081,7 @@ function emptyText() {
   return curF.rule === 'due'
     ? '今日やる問題なし'
     : curF.rule === 'all' && !S.items.some(i => i.sid === sid)
-      ? '問題なし（右下の ＋ から追加できます）'
+      ? '問題なし（右上の ＋ から追加できます）'
       : `「${curF.label}」に該当する問題なし`;
 }
 
@@ -1568,9 +1568,12 @@ function grade(id, g) {
           : `C（やり直し）を記録 → 次回 ${md(i.next)}`,
     () => {
       const it = S.items.find(x => x.id === id);
-      if (!it || !it.hist.length) return;
-      const last = it.hist.pop();
-      if (last.ps !== undefined) {
+      if (!it) return;
+      let k = it.hist.indexOf(h);
+      if (k < 0) k = it.hist.findLastIndex(x => x.d === h.d && x.g === h.g);
+      if (k < 0) { toast(UNDO_NG); return; }
+      const newest = k === it.hist.length - 1, [last] = it.hist.splice(k, 1); // 後の採点がある時は、それを残す
+      if (newest && last.ps !== undefined) {
         it.stage = last.ps;
         it.next = last.pn || '';
         it.done = !!last.pd;
@@ -1584,27 +1587,34 @@ function grade(id, g) {
     }
   );
 }
+/* 取り消し：操作の後に採点したり変えたりした問題は、戻さずにそのまま残す */
+const UNDO_NG = '後で変わっているため、戻しませんでした';
+const undoMark = i => ({ id: i.id, was: { next: i.next, stage: i.stage, done: !!i.done } });
+const undoSeal = (m, i) => { m.now = { next: i.next, stage: i.stage, done: !!i.done }; m.n = i.hist.length; return m; };
+function undoBack(m) {
+  const it = S.items.find(x => x.id === m.id);
+  if (!it || it.hist.length !== m.n || it.next !== m.now.next || it.stage !== m.now.stage || !!it.done !== m.now.done) return false;
+  Object.assign(it, m.was);
+  return true;
+}
 function toggleDoneItem(id) {
   const i = S.items.find(x => x.id === id);
   if (!i) return;
-  const prevDone = !!i.done, prevNext = i.next, prevStage = i.stage;
-  i.done = !prevDone;
+  const mk = undoMark(i);
+  i.done = !i.done;
   if (!i.done && (!isISO(i.next) || i.next < today())) {
     const c = compute(sortH(i.hist), IV());
     i.stage = c.stage;
     i.next = i.hist.length ? c.next : today();
   }
+  undoSeal(mk, i);
   commit();
   toast(
     i.done ? `「${i.label}」を完了に切り替えました` : `「${i.label}」を復習対象に戻しました（次回 ${md(i.next)}）`,
     () => {
-      const it = S.items.find(x => x.id === id);
-      if (!it) return;
-      it.done = prevDone;
-      it.next = prevNext;
-      it.stage = prevStage;
+      const ok = undoBack(mk);
       commit();
-      toast('元に戻しました');
+      toast(ok ? '元に戻しました' : UNDO_NG);
     }
   );
 }
@@ -2897,17 +2907,13 @@ const A = {
       closeD('dRest');
     }
     if (!targets.length) { toast('今日やる問題はありません'); return; }
-    const snap = targets.map(i => ({ id: i.id, next: i.next }));
     const tmr = addD(TD, 1);
-    targets.forEach(i => { i.next = tmr; });
+    const snap = targets.map(i => { const m = undoMark(i); i.next = tmr; return undoSeal(m, i); });
     commit();
     toast(`${targets.length}問を明日（${md(tmr)}）へ送りました`, () => {
-      snap.forEach(s => {
-        const it = S.items.find(x => x.id === s.id);
-        if (it) it.next = s.next;
-      });
+      const n = snap.filter(undoBack).length;
       commit();
-      toast('元に戻しました');
+      toast(n ? '元に戻しました' : UNDO_NG);
     });
   },
   sw: id => toggleSw(id),
@@ -3251,12 +3257,26 @@ const A = {
     if (sid === id) sid = S.subj[0].id;
     // 勉強時間の記録は消さず、いちばん上の科目に付けかえる
     const moved = (S.study || []).filter(x => x.sid === id);
-    moved.forEach(x => { x.sid = S.subj[0].id; });
+    const to = S.subj[0].id;
+    moved.forEach(x => { x.sid = to; });
     commit();
     rMenu();
     toast(moved.length ? `科目を削除しました。勉強時間${moved.length}件は「${S.subj[0].name}」に移しました` : '科目を削除しました', () => {
+      // 消した科目と、その問題・予定だけを戻す。後で付けた採点や記録は残す
       const o = norm(JSON.parse(prev));
-      if (o) { R.data[R.active] = o; S = o; commit(); if ($('#dMenu').open) rMenu(); }
+      if (!o || S.subj.some(s => s.id === id)) return;
+      const back = (key, own) => {
+        const cur = new Map(S[key].map(x => [x.id, x])), old = new Set(o[key].map(x => x.id));
+        S[key] = [...o[key].map(x => cur.get(x.id) || (own(x) ? x : null)).filter(Boolean), ...S[key].filter(x => !old.has(x.id))];
+      };
+      const at = o.subj.findIndex(s => s.id === id);
+      S.subj.splice(Math.min(at, S.subj.length), 0, o.subj[at]);
+      back('items', x => x.sid === id);
+      back('sch', x => x.sid === id);
+      if (o.titles[id] !== undefined) S.titles[id] = o.titles[id];
+      moved.forEach(x => { const y = S.study.find(z => z.id === x.id); if (y && y.sid === to) y.sid = id; });
+      commit();
+      if ($('#dMenu').open) rMenu();
     });
   },
   asw: id => switchAcct(id),
@@ -3941,12 +3961,14 @@ function postponeItem(id) {
   const i = S.items.find(x => x.id === id);
   if (!i) return;
   if (i.done) { toast('完了した問題は送れません'); render(); return; }
-  const prev = i.next;
+  const mk = undoMark(i);
   i.next = addD(i.next && i.next > TD ? i.next : TD, 1);
+  undoSeal(mk, i);
   commit();
   toast(`「${i.label}」を ${md(i.next)} へ送りました`, () => {
-    const it = S.items.find(x => x.id === id);
-    if (it) { it.next = prev; commit(); toast('元に戻しました'); }
+    const ok = undoBack(mk);
+    commit();
+    toast(ok ? '元に戻しました' : UNDO_NG);
   });
 }
 let _noClickUntil = 0;
@@ -5850,14 +5872,15 @@ Object.assign(A, {
   spdays: id => { spDays = +id; rSpread(); },
   spgo: () => {
     const { chunks } = spreadPlan(spDays);
-    const snap = chunks.flat().map(i => ({ id: i.id, next: i.next }));
-    chunks.forEach((c, k) => c.forEach(i => { i.next = addD(TD, k); }));
+    const snap = [];
+    chunks.forEach((c, k) => c.forEach(i => { const m = undoMark(i); i.next = addD(TD, k); snap.push(undoSeal(m, i)); }));
     try { localStorage.removeItem('sf_focus'); } catch (e) {}
     closeD('dSpread');
     commit();
     toast(`${spDays}日に分けました（今日は${chunks[0].length}問）`, () => {
-      snap.forEach(x => { const it = S.items.find(y => y.id === x.id); if (it) it.next = x.next; });
+      const n = snap.filter(undoBack).length;
       commit();
+      if (!n) toast(UNDO_NG);
     });
   }
 });
@@ -6160,11 +6183,12 @@ Object.assign(C, {
     const i = S.items.find(x => x.id === qId);
     const d = fixD(el.value);
     if (!i || !d) return;
-    const prev = i.next;
+    const mk = undoMark(i);
     i.next = d;
+    undoSeal(mk, i);
     commit();
     rQuick();
-    toast(`次回を ${md(d)} にしました`, () => { const it = S.items.find(x => x.id === i.id); if (it) { it.next = prev; commit(); } });
+    toast(`次回を ${md(d)} にしました`, () => { const ok = undoBack(mk); commit(); if (!ok) toast(UNDO_NG); });
   }
 });
 

@@ -1049,17 +1049,17 @@ function cCount(i) {
 }
 // 検索用にそろえる：全角と半角、大文字と小文字、カタカナとひらがなを同じに扱う
 const findText = t => String(t || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+const findWords = () => findText(qTxt).split(/\s+/).filter(Boolean); // 空白で区切ると、すべてを含む問題だけ
+const findHit = (i, words) => { const text = findText(i.label + ' ' + (i.memo || '')); return words.every(w => text.includes(w)); };
 function getList() {
   if (!S.subj.some(s => s.id === sid)) sid = S.subj[0].id;
   const scope = S.items.filter(i => i.sid === sid);
   const weak = new Set(scope.filter(i => matchFltRule(i, 'weak')));
   const curF = curFltObj();
-  const words = findText(qTxt).split(/\s+/).filter(Boolean); // 空白で区切ると、すべてを含む問題だけ
+  const words = findWords();
   let L = scope.filter(i => {
     if (!matchFltRule(i, curF.rule)) return false;
-    if (!words.length) return true;
-    const text = findText(i.label + ' ' + (i.memo || ''));
-    return words.every(w => text.includes(w));
+    return !words.length || findHit(i, words);
   });
   const srt = S.sort || 'reg';
   if (srt === 'name') {
@@ -1077,7 +1077,12 @@ function getList() {
 }
 function listTitle() { return sub(sid).name; }
 function emptyText() {
-  const curF = curFltObj();
+  const curF = curFltObj(), words = findWords();
+  if (words.length) { // 検索で見つからない時は、ほかの絞り込みや科目にあるかを知らせる
+    const hit = S.items.filter(i => findHit(i, words)), here = hit.filter(i => i.sid === sid).length;
+    const at = [...(here ? [`この科目のほかの絞り込みに${here}問`] : []), ...S.subj.filter(x => x.id !== sid).map(x => [x, hit.filter(i => i.sid === x.id).length]).filter(x => x[1]).map(([x, n]) => `${esc(x.name)}に${n}問`)];
+    return at.length ? `ここにはありません<br>${at.join('<br>')}` : '見つかりません';
+  }
   return curF.rule === 'due'
     ? '今日やる問題なし'
     : curF.rule === 'all' && !S.items.some(i => i.sid === sid)

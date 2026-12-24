@@ -405,6 +405,7 @@ function sampleLong() {
     upd: 0
   });
 }
+const MEMO_MAX = 1000; // 問題のメモの長さ。保存・読み込み・編集で同じ値を使う
 function norm(s) {
   if (!s || typeof s !== 'object') return null;
   const o = blank(), A = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
@@ -435,7 +436,7 @@ function norm(s) {
       id,
       sid: sids.has(String(i.sid)) ? String(i.sid) : f0,
       label: String(i.label ?? ''),
-      memo: String(i.memo ?? '').slice(0, 120),
+      memo: String(i.memo ?? '').slice(0, MEMO_MAX),
       lastSec: Math.max(0, Math.round(+i.lastSec || 0)),
       imgs: Array.isArray(i.imgs) ? i.imgs.filter(x => typeof x === 'string' && x).slice(0, 30) : [],
       hist,
@@ -1815,11 +1816,20 @@ function csvIn(txt) {
   const tmp = norm(st), iv = { ...DEF_IV, ...tmp.iv };
   st.items = raw.map(i => {
     const c = compute(sortH(i.hist), iv);
-    return Object.assign(i, { stage: c.stage, next: i.next || (i.hist.length ? c.next : today()) });
+    // 段階は書き出した時のものを使う（今のルールで計算し直すと、ルールを変える前の記録で段階が変わる）
+    return Object.assign(i, { stage: i.hist.length && i.stage >= 1 && i.stage <= 5 ? i.stage : c.stage, next: i.next || (i.hist.length ? c.next : today()) });
   });
   const out = norm(st);
   if (out && !hasStudy) out._noStudy = true;
+  if (out) out._csv = true;
   return out;
+}
+// CSVに入っていないもの（写真・科目の色・1日の目標・表示の設定）は、今あるものを残す
+function keepNotInCsv(st, prev) {
+  const old = new Map(prev.items.map(i => [i.id, i]));
+  for (const i of st.items) { const o = old.get(i.id); if (o && o.imgs && o.imgs.length) i.imgs = [...o.imgs]; }
+  for (const s of st.subj) { const o = prev.subj.find(x => x.name === s.name); if (o) s.color = o.color; }
+  for (const k of ['dailyGoal', 'stOpt', 'feat', 'flts', 'sort', 'pori', 'print']) if (prev[k] !== undefined) st[k] = JSON.parse(JSON.stringify(prev[k]));
 }
 function importJSON(o) {
   if (!o || typeof o !== 'object') return null;
@@ -3143,7 +3153,7 @@ const A = {
     if (!i) { closeD('dEdit'); return; }
     const l = $('#eLabel').value.trim();
     if (l) i.label = l;
-    i.memo = ($('#eMemo').value || '').trim().slice(0, 120);
+    i.memo = ($('#eMemo').value || '').trim().slice(0, MEMO_MAX);
     i.lastSec = Math.max(0, Math.round(+$('#eSec').value || 0));
     i.sid = $('#eSubj').value || i.sid;
     i.hist = sortH(readHist());
@@ -3506,7 +3516,9 @@ $('#fi').addEventListener('change', e => {
       st.stGoal = prev.stGoal;
       if (prev.stGoalWe != null) st.stGoalWe = prev.stGoalWe;
     }
+    if (st._csv) keepNotInCsv(st, prev);
     delete st._noStudy;
+    delete st._csv;
     delete R.fresh;
     R.data[R.active] = st;
     S = st;

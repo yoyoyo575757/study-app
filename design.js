@@ -544,5 +544,60 @@ void main(){
     hero.replaceChildren(box);
   };
 }
+{
+  /* 進捗表の「…」：カードと表の切り替えを、ほかと同じ1行のボタンにする */
+  const more = $('#lhMore'), pop = more.querySelector('.lh-pop'), b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn sm';
+  b.dataset.act = 'view';
+  const IC = { table: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M3.5 15h17M9.5 10v9.5"/>', card: '<rect x="4" y="4.5" width="16" height="6" rx="2"/><rect x="4" y="13.5" width="16" height="6" rx="2"/>' };
+  const sync = () => {
+    const to = $('#viewSeg .on')?.dataset.id === 'table' ? 'card' : 'table';
+    if (b.dataset.id === to) return;
+    b.dataset.id = to;
+    b.innerHTML = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[to]}</svg><span>${to === 'table' ? '表で見る' : 'カードで見る'}</span>`;
+  };
+  $('#viewSeg').hidden = true;
+  pop.prepend(b);
+  $('#restBtnRev span').textContent = '今日の分を明日へ送る';
+  sync();
+  more.querySelector('summary').addEventListener('click', sync);
+}
+{
+  /* 記録を直す・足す：いちばんよく直す「勉強した時間」を先頭に置く */
+  const b = $('#dStudy .sh-b');
+  b.prepend($('#stWhl'));
+  b.querySelector('.fl > span').textContent = '科目';
+  $('#stMemo').placeholder = 'なし';
+}
+{
+  /* 記録するの「目標と設定」：1行ずつにし、ポモドーロの4つは押した時だけ出す */
+  const dl = $('#dTmSet'), g = dl.querySelector('.tm-set-g'), old = g.closest('.sh-b > .fl'), d = document.createElement('details');
+  d.className = 'ts-po';
+  d.innerHTML = '<summary><span>ポモドーロ</span><b></b></summary>';
+  old.replaceWith(d);
+  d.append(g);
+  dl.querySelector('.tgl .mut').textContent = '電池は早く減ります';
+  const snd = dl.querySelector('[data-act="sndopen"]');
+  snd.innerHTML = '<span>アラームの音</span><b></b>';
+  const val = () => {
+    const o = stOpt();
+    d.querySelector('summary b').textContent = `${o.pf}分・休けい${o.pb}分`;
+    snd.querySelector('b').textContent = (TM_SNDS.find(x => x[0] === tmSndId()) || ['', ''])[1];
+  };
+  const prev = rTmSet;
+  rTmSet = function () { prev.apply(this, arguments); val(); };
+  const open = A.tmset;
+  A.tmset = function () { d.open = false; return open.apply(this, arguments); };
+  g.addEventListener('change', () => setTimeout(val));
+  dl.addEventListener('focusin', val);
+  document.addEventListener('close', () => { if (dl.open) val(); }, true);
+}
+{
+  /* レポート：学習カレンダー（解いた数で色が濃くなるマス）は、本人がいらないので出さない。部品は元の処理が使うので残す */
+  $('#anaHeat').closest('.card').classList.add('an-gone');
+  heatHtml = () => '';
+  rHeatCtl = () => {};
+}
 tmSig = '';
 render();

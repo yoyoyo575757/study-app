@@ -342,3 +342,42 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz .main-cta { margin-top: 24px !important; }
 :root[data-theme="dark"] .hz { color-scheme: dark; }
 :root[data-theme="light"] .hz { color-scheme: light; }
+/* 進捗表の「…」：枠をなくし、1行ずつ線で区切る */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .lh-pop #viewSeg { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .lh-pop { gap: 0 !important; padding: 4px 16px !important; min-width: 236px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .lh-pop > :is(.btn, .lh-cols):not([hidden]) { display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 12px !important; width: 100% !important; min-height: 52px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-size: 16px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .lh-pop > .lh-cols:not([hidden]) { justify-content: space-between !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .lh-pop > :not([hidden]) ~ :is(.btn, .lh-cols):not([hidden]) { border-top: 1px solid var(--line) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .lh-pop > .btn:active { opacity: .6; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .lh-pop > .lh-cols > span { white-space: nowrap; font-size: 15px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .lh-pop > .lh-cols .pkb { min-height: 40px !important; padding: 0 0 0 8px !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+/* 記録を直す・足す：枠をなくし、名前と値を1行ずつ並べる */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dStudy .sh-b { gap: 0 !important; padding-top: 6px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dStudy .tm-dt { display: block !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dStudy :is(.fl, .whl-row) { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 12px !important; width: 100% !important; min-height: 56px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dStudy :is(.fl, .whl-row) > span:first-child { flex: none; margin: 0 !important; font-size: 15px !important; font-weight: 400 !important; color: var(--mut) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dStudy .fl > .pkb { flex: 1; min-width: 0; min-height: 55px !important; justify-content: flex-end !important; gap: 8px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font-size: 17px !important; font-weight: 700 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dStudy .fl > .pkb > .pkb-t { flex: 0 1 auto !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dStudy .fl > .pkb > svg { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dStudy .whl-row { min-height: 68px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dStudy .whl-row > b { flex: 1; text-align: end; font-size: 28px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dStudy .whl-row > svg { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dStudy #stMemo { flex: 1; min-width: 0; min-height: 55px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-size: 17px !important; text-align: end; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dStudy #stSaveBtn { margin-top: 20px !important; }
+/* 記録するの「目標と設定」：枠をなくし、名前と値を1行ずつ並べる */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet .sh-b { gap: 0 !important; padding-top: 6px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet #tmGoalRow { display: block !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet :is(.whl-row, .tm-set-g > .fl, .ts-po > summary, .tgl, [data-act="sndopen"]) { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; width: 100% !important; min-height: 58px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; list-style: none; text-align: start; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet .ts-po > summary::-webkit-details-marker { display: none; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet :is(.whl-row > span:first-child, .ts-po > summary > span, [data-act="sndopen"] > span, .tgl b) { flex: none; font-size: 16px !important; font-weight: 400 !important; color: var(--fg) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet :is(.ts-po > summary > b, [data-act="sndopen"] > b, .whl-row > b) { flex: 1; text-align: end; font-size: 17px !important; font-weight: 700 !important; color: var(--fg); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet .whl-row > svg { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet .tm-set-g { display: block !important; padding-inline-start: 16px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet .tm-set-g > .fl { min-height: 50px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet .tm-set-g > .fl > span { margin: 0 !important; font-size: 15px !important; font-weight: 400 !important; color: var(--mut) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet .tm-set-g .pkb { flex: 1; min-height: 49px !important; justify-content: flex-end !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font-size: 16px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet .tm-set-g .pkb > .pkb-t { flex: 0 1 auto !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet .tm-set-g .pkb > svg { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet .tgl { min-height: 66px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet [data-act="sndopen"] { border-bottom: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .an-gone { display: none !important; }

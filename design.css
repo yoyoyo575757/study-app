@@ -299,3 +299,24 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .nx span { flex: 1; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .nx small { color: var(--mut); font-size: 15px; font-weight: 400; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .nx svg { width: 18px; height: 18px; }
+/* くわしい数字：重なる数字と枠をなくす */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rc-more #anaKpi, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rc-more #anaGoal:has([class~="btn"]) { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rc-more > .stack, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rc-more .g2 { gap: 0 !important; display: block !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rc-more .card { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; margin: 0 !important; border-bottom: 1px solid var(--line) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rc-more .card { padding: 24px 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rc-more .card:has(> #anaDow), :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rc-more .card:has(> #anaWeek), :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rc-more .hm-sum { display: none !important; }
+/* 絞り込み・並び替え：並び順は1行ずつ、ボタンの変更はたたむ */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .calc { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .sortopts { display: block !important; margin-top: 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .sortopt { display: flex !important; width: 100% !important; min-height: 52px !important; padding: 0 4px !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-size: 16px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .sortopt.on { color: var(--ac-text) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .ft-more > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 4px; color: var(--ac-text); font-weight: 700; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .ft-more > summary::-webkit-details-marker { display: none; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .ft-more > summary::after { content: ""; width: 8px; height: 8px; margin: -4px 6px 0 0; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .ft-more[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .ft-more > .row .mut { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .ft-more > .row { justify-content: flex-end !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .fltr, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .fltr .swr-in { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: var(--sheet, var(--bg, Canvas)) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .fltr { border-bottom: 1px solid var(--line) !important; margin: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .fltr .pkb { border: 0 !important; background: none !important; box-shadow: none !important; color: var(--mut) !important; font-weight: 400 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .ft-more > .calc { margin-top: 20px; }

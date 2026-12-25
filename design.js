@@ -507,5 +507,17 @@ void main(){
       list.map(([x, n]) => `<button type="button" class="nx" data-act="nextsub" data-id="${esc(x.id)}"><i style="background:${x.color}"></i><span>${esc(x.name)}へ</span><small>${n}問</small>${SVG.right || '›'}</button>`).join('');
   };
 }
+{
+  /* 絞り込み・並び替え：並び順を先に見せ、上のボタンの変更は押した時だけ出す */
+  const b = $('#dFlt .sh-b'), sort = $('#sortOpts').closest('.calc'), d = document.createElement('details');
+  d.className = 'ft-more';
+  d.innerHTML = '<summary>絞り込みボタンを変える</summary>';
+  const rest = [...b.children].filter(x => x !== sort);
+  sort.after(d);
+  d.append(...rest);
+  d.querySelector(':scope > b').remove();
+  const old = A.fltedit;
+  A.fltedit = function () { d.open = false; return old.apply(this, arguments); };
+}
 tmSig = '';
 render();

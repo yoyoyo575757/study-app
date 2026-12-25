@@ -320,3 +320,25 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .fltr { border-bottom: 1px solid var(--line) !important; margin: 0 !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .fltr .pkb { border: 0 !important; background: none !important; box-shadow: none !important; color: var(--mut) !important; font-weight: 400 !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dFlt .ft-more > .calc { margin-top: 20px; }
+/* ホーム：今日やることを2行だけにする */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #goalBox .gc-warn { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz { display: grid; gap: 0; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz button:not(.gb) { font-family: inherit; color: var(--fg); text-align: start; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz .hw-streak { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz .main-cta { margin-top: 16px !important; color: light-dark(#fff, #10231a) !important; text-align: center !important; font-weight: 700 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz .main-cta:not(.p) { color: var(--fg) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-bar { display: block; height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-bar i { display: block; height: 100%; border-radius: 3px; background: var(--ac); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-t { display: flex; align-items: center; justify-content: space-between; min-height: 62px; font-size: 17px; font-weight: 700; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-l { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 96px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; border-bottom: 1px solid var(--line) !important; background: none !important; box-shadow: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-l > span { flex: 1; min-width: 0; display: grid; gap: 3px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-l > span b { font-size: 20px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-l > span small { font-size: 14px; color: var(--mut); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-l em { flex: none; display: flex; align-items: baseline; gap: 2px; font-style: normal; font-size: 15px; font-weight: 700; color: var(--mut); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-l em b { font-size: 28px; color: var(--fg); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-o { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff; background: radial-gradient(closest-side, var(--bg, Canvas) 74%, transparent 77%), conic-gradient(var(--ac) var(--hp), var(--surface-3) 0); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-o.on { background: var(--ac); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-o svg { width: 24px; height: 24px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz .main-cta { margin-top: 24px !important; }
+:root[data-theme="dark"] .hz { color-scheme: dark; }
+:root[data-theme="light"] .hz { color-scheme: light; }

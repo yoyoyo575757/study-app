@@ -519,5 +519,30 @@ void main(){
   const old = A.fltedit;
   A.fltedit = function () { d.open = false; return old.apply(this, arguments); };
 }
+{
+  /* 今日：やることを「復習」と「勉強時間」の2行だけにする（予定がある日は3行目）。章の一覧は進捗表で見る */
+  const prev = rDash;
+  rDash = function () {
+    prev();
+    const hero = $('#hero');
+    if (!hero || !S.items.length || !hero.querySelector('.td-top')) return;
+    const q = c => hero.querySelector(c), st = q('.hw-streak'), cta = q('.main-cta'), nx = q('.td-nx');
+    const due = applyFocus(S.items.filter(isDue).sort(byNext)), done = S.items.filter(i => !isDue(i) && i.hist.some(h => h.d === TD)).length, tot = due.length + done;
+    const min = studySum((S.study || []).filter(x => x.d === TD)), goal = stGoal(TD), pr = tot ? done / tot : 1, pt = goal ? Math.min(1, min / goal) : 0;
+    const T = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return (h ? `<b>${h}</b><span>時間</span>` : '') + (r || !h ? `<b>${r}</b><span>分</span>` : ''); };
+    const box = document.createElement('div');
+    box.className = 'hz';
+    const ring = p => `<i class="hz-o${p >= 1 ? ' on' : ''}" style="--hp:${Math.round(p * 100)}%">${p >= 1 ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg>' : ''}</i>`;
+    const names = [...new Set(due.map(i => sub(i.sid).name))].map(n => `${esc(n)} ${due.filter(i => sub(i.sid).name === n).length}`).join('・');
+    const row = (act, id, p, t, s, v) => `<button type="button" class="hz-l" data-act="${act}" data-id="${id}">${ring(p)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span><em>${v}</em></button>`;
+    const ev = [...S.sch.filter(x => x.day === dow(TD)), ...S.ev.filter(e => e.date === TD)];
+    box.innerHTML = `<div class="hz-t"><span>${jpDate(TD)}</span></div>` + row('godue', '', due.length ? pr : 1, '復習', due.length ? names : nx ? nx.textContent : '', due.length ? `あと<b>${due.length}</b>問` : tot ? '終わり' : 'なし')
+      + row('tab', 'time', goal ? pt : min ? 1 : 0, '勉強時間', goal ? `${fmtMin(min)} / ${fmtMin(goal)}` : '', goal && min >= goal ? '達成' : goal ? `あと${T(goal - min)}` : T(min))
+      + (ev.length ? row('tab', 'sch', 0, '予定', esc(ev[0].t || ''), `<b>${ev.length}</b>件`) : '');
+    if (st) box.firstChild.append(st);
+    box.append(cta);
+    hero.replaceChildren(box);
+  };
+}
 tmSig = '';
 render();

@@ -666,12 +666,12 @@ void main(){
 {
   /* 炎で遊ぶ：「今日」の炎を押すと、画面はそのままで、下から炎が燃え上がって静まる。
      続けて押すほど高く、横へなぞるとなびき、長押しで力をためて離すと噴き上がる。燃えている間だけ動かし、下のボタンもそのまま押せる */
-  /* 炎の音。Stable Audio 3 で作った flame.mp3 から、場面ごとに切り出して鳴らす。
+  /* 炎の音。Stable Audio 3 で作った flame-c.mp3 から、場面ごとに切り出して鳴らす。
      消音モードでは鳴らない。ほかのアプリの音楽は止めない */
   const Snd = (() => {
-    const CUT = {"ig0": [0.0, 2.5], "ig1": [2.65, 2.5], "ig2": [5.3, 2.5], "ig3": [7.95, 2.5], "sw0": [10.6, 1.4], "sw1": [12.15, 1.4], "charge": [13.7, 2.25], "boom": [16.1, 5.6], "chime": [21.8499, 4.0], "glow": [25.9999, 3.7], "crackle": [29.8499, 9.74], "roar": [39.7399, 9.74]};
+    const CUT = {"ig0": [0.0, 2.5], "ig1": [2.65, 2.5], "ig2": [5.3, 2.5], "ig3": [7.95, 2.3725], "sw0": [10.4725, 1.4], "sw1": [12.0224, 1.4], "charge": [13.5724, 2.25], "boom": [15.9724, 5.6], "chime": [21.7224, 4.0], "glow": [25.8724, 3.7], "crackle": [29.7224, 9.74], "roar": [39.6124, 9.74]};
     let ac = null, buf = null, raw = null, out, L = {}, hold = null, last = null, zz = 0, sw0 = 0, turn = 0, on = 0, test = 0;
-    const get = () => raw || (raw = fetch('flame.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { raw = null; return null; }));
+    const get = () => raw || (raw = fetch('flame-c.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { raw = null; return null; }));
     const build = c => {
       ac = c;
       const lim = c.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 10; lim.ratio.value = 4; lim.attack.value = .006; lim.release.value = .2;

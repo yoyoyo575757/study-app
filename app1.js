@@ -743,11 +743,20 @@ function curView() {
   try { v = localStorage.getItem(LS_VIEW); } catch (e) {}
   return v === 'card' || v === 'table' ? v : 'card';
 }
+/* 開いたまま日付が変わった時：「今日」を指していた所を、新しい今日へ進める。自分で選んだ日や月はそのまま */
+function followToday(was) {
+  if (selD === was) selD = TD;
+  if (calY === +was.slice(0, 4) && calM === +was.slice(5, 7)) { calY = +TD.slice(0, 4); calM = +TD.slice(5, 7); }
+  const a = $('#aDate');
+  if (a && a.value === was && !$('#dAdd').open) a.value = TD;
+}
 /* v27: 画面の切り替えを速く。
    切り替えただけ（fromSwitch === true）で、前にその画面を作ってから記録が何も変わっていなければ、作り直さずにそのまま見せる。
    記録が変わった時・日付が変わった時・1分たった時は、今までどおり作り直す */
 function render(fromSwitch) {
+  const was = TD;
   TD = today();
+  if (was !== TD) followToday(was);
   if ((tab === 'sch' && !S.feat.sched) || (tab === 'ana' && !S.feat.ana)) tab = 'dash';
   applyFeatClasses();
   if (syncOverdueRollover(S)) saveLocal();

@@ -914,5 +914,45 @@ void main(){
   if (window.SF_DEMO) window.fireSnd = Snd;
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); pg = null; cv.hidden = true; });
 }
+{
+  /* 予定：日付を左に大きく1行で。前後へは、右の矢印か、中身を横になぞって動く */
+  const head = f => function () {
+    const t = document.createElement('template');
+    t.innerHTML = f.apply(this, arguments);
+    const nav = t.content.querySelector('.sc-nav'), ttl = nav && nav.querySelector('.sc-ttl');
+    if (ttl) {
+      const b = ttl.querySelector('b'), sm = ttl.querySelector('small');
+      b.textContent = b.textContent.replace(/（.）/g, '');
+      if (ttl.disabled) sm.remove(); // 今の週・月・年にいる時は、何も出さない
+      nav.prepend(ttl);
+    }
+    return t.innerHTML;
+  };
+  rSchWeek = head(rSchWeek); rSchMonth = head(rSchMonth); rSchYear = head(rSchYear);
+  const box = $('#schBody');
+  let x = null, y = 0;
+  box.addEventListener('touchstart', e => {
+    const p = e.touches[0];
+    x = e.touches.length === 1 && p.clientX > 24 && !e.target.closest('.swr') ? p.clientX : null; y = p.clientY;
+  }, { passive: true });
+  box.addEventListener('touchend', e => {
+    if (x === null) return;
+    const p = e.changedTouches[0], dx = p.clientX - x, dy = p.clientY - y;
+    x = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2) return;
+    const b = box.querySelectorAll('.sc-nav .ib')[dx < 0 ? 1 : 0];
+    if (b) { e.preventDefault(); b.click(); }
+  });
+  box.addEventListener('click', e => { // 動いた向きから、中身が入ってくる
+    const b = e.target.closest('.sc-nav .ib');
+    if (!b || document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const d = +b.dataset.id;
+    setTimeout(() => {
+      const c = box.querySelector('.sc-week, .pk-grid, .sc-year');
+      if (c) c.animate([{ transform: `translateX(${d * 28}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    });
+  });
+  box.addEventListener('touchcancel', () => { x = null; });
+}
 tmSig = '';
 render();

@@ -432,3 +432,10 @@
 /* 炎を押すと、画面の上に重なって燃え上がる。押すのをじゃましない */
 #fireUp { position: fixed; inset: 0; z-index: 300; width: 100%; height: 100%; pointer-events: none; }
 #fireUp[hidden] { display: none; }
+/* 予定：上の段の枠をなくし、日付を左、矢印を右にまとめる */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-nav { justify-content: flex-start !important; gap: 0 !important; padding: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-nav .ib { width: 44px !important; height: 44px !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--fg) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-nav .ib:last-child { margin-right: -10px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-ttl { display: flex !important; align-items: baseline !important; justify-content: flex-start !important; align-content: center !important; flex-wrap: wrap !important; gap: 0 10px !important; padding: 8px 0 !important; text-align: left !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-ttl b { font-size: 21px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-ttl small { font-size: 13px !important; }

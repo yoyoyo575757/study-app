@@ -221,8 +221,8 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dEdit .ef > .er:last-child { border-bottom: 0 !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .stag[style*="--c"]::before { width: 4px !important; height: 1.15em !important; border-radius: 2px !important; }
 /* 連続日数の炎：計算で描く炎（.fl-gl）。前の線画は隠す */
-.fl-gl { position: absolute; left: 50%; bottom: -17px; width: 104px; height: 124px; margin-left: -52px; pointer-events: none; }
-:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .fl-on .hw-fl { width: 48px !important; }
+.fl-gl { position: absolute; left: 50%; bottom: -25px; width: 156px; height: 186px; margin-left: -78px; pointer-events: none; transform-origin: 50% calc(100% - 25px); transition: transform 0.9s cubic-bezier(0.3, 1.8, 0.4, 1); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .fl-on .hw-fl { width: 66px !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .fl-on .hw-fl > :not(.fl-gl) { display: none !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .fl-on.fl-p1:not(.fl-lv0) > b { color: light-dark(#1259d6, #7cc0ff) !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .fl-on.fl-p2:not(.fl-lv0) > b { color: light-dark(#9322d8, #e2a6ff) !important; }
@@ -426,3 +426,19 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList .more-btn { display: none !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList .fs-b > small { margin-right: 6px !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList .pc-top-actions .tag { margin-right: 6px !important; }
+/* 連続日数の炎を大きく。押すと画面いっぱいに出る */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-t:has(.fl-on) { min-height: 100px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz .hw-streak { cursor: pointer; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+/* 炎を大きく見る画面 */
+#fireBig { position: fixed; inset: 0; z-index: 400; overflow: hidden; background: #000; color: #fff; opacity: 0; transition: opacity 0.25s; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#fireBig[hidden] { display: none; }
+#fireBig.on { opacity: 1; }
+#fireBig canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#fireBig .fb-n { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 9vh); text-align: center; pointer-events: none; text-shadow: 0 0 34px var(--fb), 0 2px 14px rgba(0, 0, 0, 0.75); }
+#fireBig .fb-n p { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 0; transform: scale(0.5); opacity: 0; transition: transform 0.7s cubic-bezier(0.2, 1.7, 0.4, 1) 0.2s, opacity 0.3s 0.2s; }
+#fireBig.on .fb-n p { transform: none; opacity: 1; }
+#fireBig .fb-n b { font-size: 128px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+#fireBig .fb-n span { font-size: 24px; font-weight: 800; }
+#fireBig .fb-n small { display: block; margin-top: 6px; font-size: 16px; font-weight: 700; }
+#fireBig .fb-x { position: absolute; top: calc(env(safe-area-inset-top) + 8px); right: 8px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: #fff; outline: none; filter: drop-shadow(0 1px 4px #000); }
+#fireBig .fb-x svg { width: 26px; height: 26px; }

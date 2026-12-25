@@ -1787,18 +1787,28 @@ function csvOut() {
   const H = ['データ種別', '単元名', '項目名・問題名', '現在段階または曜日', '次回予定日または開始時刻', '終了時刻・ID・状態'];
   for (let k = 1; k <= n; k++) H.push(`${k}回目日付`, `${k}回目結果`);
   const R2 = [H];
-  S.subj.forEach(s => R2.push(['単元設定', s.name, S.titles[s.id] || s.name, s.id, '', '']));
+  // CSVでは科目を名前で見分ける。同じ名前の科目は「（2）」を付けて分け、読み込んだ時に1つにまとまらないようにする
+  const used = new Set(), names = new Map();
+  for (const s of S.subj) {
+    const base = String(s.name).trim() || '科目';
+    let nm = base;
+    for (let k = 2; used.has(nm); k++) nm = `${base}（${k}）`;
+    used.add(nm);
+    names.set(s.id, nm);
+  }
+  const nameOf = id => names.get(id) || sub(id).name;
+  S.subj.forEach(s => R2.push(['単元設定', nameOf(s.id), S.titles[s.id] || nameOf(s.id), s.id, '', '']));
   S.items.forEach(i => {
-    const r = ['復習問題', sub(i.sid).name, i.label, i.done ? 6 : i.stage, i.next, `${i.id}|${encodeURIComponent(i.memo || '')}|${i.lastSec || 0}`];
+    const r = ['復習問題', nameOf(i.sid), i.label, i.done ? 6 : i.stage, i.next, `${i.id}|${encodeURIComponent(i.memo || '')}|${i.lastSec || 0}`];
     i.hist.forEach(h => r.push(h.d, h.g));
     R2.push(r);
   });
-  S.sch.forEach(x => R2.push(['週間予定', sub(x.sid).name, x.t, x.day, x.s, x.e]));
+  S.sch.forEach(x => R2.push(['週間予定', nameOf(x.sid), x.t, x.day, x.s, x.e]));
   S.ev.forEach(e => R2.push(['月間日付予定', '', e.t, '', e.date, '']));
   S.yp.forEach(p => R2.push(['年間予定', '', p.t, p.m, p.y, '']));
   S.goals.forEach(g => R2.push(['目標試験', g.name, g.date, g.imp || '', g.t || '', `${g.ap || ''}${g.apd ? '|済' : ''}`]));
   R2.push(['勉強時間の目標', S.stGoal || 0, S.stGoalWe != null ? S.stGoalWe : '', '', '', '']);
-  (S.study || []).forEach(x => R2.push(['勉強時間', sub(x.sid).name, x.t || '', x.min, x.d, `${x.id}|${x.st || ''}|${x.k || ''}`]));
+  (S.study || []).forEach(x => R2.push(['勉強時間', nameOf(x.sid), x.t || '', x.min, x.d, `${x.id}|${x.st || ''}|${x.k || ''}`]));
   R2.push(['復習間隔設定', iv.s1, iv.s2, iv.s3, iv.s4, `${iv.s5}:${iv.c}`]);
   S.tasks.forEach(t => R2.push(['やることメモ', '', t.t, '', '', t.done ? '完了' : '未完了']));
   S.guide.forEach(g => R2.push(['ガイド', '', g.t, '', '', g.d]));
@@ -1870,7 +1880,7 @@ function csvIn(txt) {
 function keepNotInCsv(st, prev) {
   const old = new Map(prev.items.map(i => [i.id, i]));
   for (const i of st.items) { const o = old.get(i.id); if (o && o.imgs && o.imgs.length) i.imgs = [...o.imgs]; }
-  for (const s of st.subj) { const o = prev.subj.find(x => x.name === s.name); if (o) s.color = o.color; }
+  for (const s of st.subj) { const o = prev.subj.find(x => x.id === s.id) || prev.subj.find(x => x.name === s.name); if (o) s.color = o.color; }
   for (const k of ['dailyGoal', 'stOpt', 'feat', 'flts', 'sort', 'pori', 'print']) if (prev[k] !== undefined) st[k] = JSON.parse(JSON.stringify(prev[k]));
 }
 function importJSON(o) {

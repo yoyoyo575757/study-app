@@ -7566,6 +7566,7 @@ Object.assign(A, {
     if (!isISO(d) || d > TD) { toast('日付は、今日までの日を選んでください'); return; }
     const at = $('#stAt').value, e = { sid: $('#stSid').value, d, min, t: $('#stMemo').value.trim().slice(0, 60) };
     if (/^\d{2}:\d{2}$/.test(at)) e.st = at;
+    stWas = '';
     closeD('dStudy');
     if (!stEdId) { addStudy({ id: uid('m'), ...e }); return; }
     const i = (S.study || []).findIndex(x => x.id === stEdId);
@@ -7577,7 +7578,7 @@ Object.assign(A, {
     commit();
     toast('記録を直しました', () => { const j = S.study.findIndex(x => x.id === old.id); if (j >= 0) { S.study[j] = old; commit(); } });
   },
-  stdelx: () => { const id = stEdId; closeD('dStudy'); if (id) A.stdel(id); },
+  stdelx: () => { const id = stEdId; stWas = ''; closeD('dStudy'); if (id) A.stdel(id); },
   stdel: id => {
     const i = (S.study || []).findIndex(x => x.id === id);
     if (i < 0) return;
@@ -8563,7 +8564,7 @@ setInterval(() => {
 }, 1000);
 document.addEventListener('input', e => { if (e.target && e.target.id === 'stAt') V41.stAuto = false; });
 stWhlDraw = function () { $('#stWhl').innerHTML = whlRow('ed', '勉強した時間'); };
-openStudy = function (id) {
+openStudy = function (id, f) {
   const x = id ? (S.study || []).find(v => v.id === id) : null;
   stEdId = x ? x.id : null;
   const cur = x ? x.sid : tmSid();
@@ -8579,8 +8580,29 @@ openStudy = function (id) {
   $('#stMemo').value = x ? x.t : '';
   $('#stSaveBtn').textContent = x ? 'この内容で保存' : '記録する';
   $('#stDelBtn').hidden = !x;
+  stWas = JSON.stringify(stForm());
+  if (f) { // 書きかけを戻す
+    if (S.subj.some(s => s.id === f.sid)) $('#stSid').value = f.sid;
+    $('#stDate').value = f.d;
+    whlSet('ed', f.min);
+    stWhlDraw();
+    if (f.at) { V41.stAuto = false; $('#stAt').value = f.at; }
+    $('#stMemo').value = f.t;
+  }
   openD('dStudy');
 };
+/* 書いたまま保存せずに閉じた時は、↶ で入力を戻せるようにする（予定・問題の編集と同じ） */
+let stWas = ''; // 開いた時の入力。保存や削除で閉じる時は空にする
+const stForm = () => ({ sid: $('#stSid').value, d: $('#stDate').value, min: WH.ed.v, at: V41.stAuto ? '' : $('#stAt').value, t: $('#stMemo').value.trim() });
+$('#dStudy').addEventListener('close', () => {
+  const was = stWas, id = stEdId, f = stForm();
+  stWas = '';
+  if (!was || JSON.stringify(f) === was || (!id && !f.min && !f.t)) return;
+  toast('保存せずに閉じました。右上の ↶ で入力を戻せます', () => {
+    if ($('#dUndo').open) closeD('dUndo');
+    openStudy(id, f); // 元の記録が消えていたら、新しい記録として開く
+  });
+});
 Object.assign(A, {
   tmmanrec: () => {
     const min = WH.man.v, d = tmMan.d || TD, at = tmMan.at || fmtHM(Date.now()), el = $('#tmMemo');

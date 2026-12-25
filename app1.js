@@ -4087,7 +4087,7 @@ let onbStep = 0, onbPick = '';
 const ONB_FEATS = [
   ['解いたら A・B・C をつける', 'A＝できた、B＝あいまい、C＝できない。つけると、次に解く日が決まります。'],
   ['復習の間はだんだん空く', 'A が続くほど、次に解くまでの日数が長くなります。C をつけると、近いうちにもう一度出ます。'],
-  ['機能はあとから足す', 'タイマー・写真・やることメモなどは、「機能を追加」から使うものだけ選びます。'],
+  ['勉強時間も記録できる', '「記録する」で時間を計ると、連続日数とレポートに入ります。'],
   ['記録はこの端末に残る', '毎日自動でバックアップします。同期すると、スマホとパソコンで同じ記録を使えます。']
 ];
 const ONB_APP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="m9 10.5 2.2 2.2 4.8-4.8"/></svg>';
@@ -4116,7 +4116,7 @@ function rOnb() {
       <h1 style="--d:0">はじめ方</h1>
       <p class="onb-sub" style="--d:1">どれで始めても、あとから設定で変えられます。</p>
       <div class="ios-group" style="--d:2" role="radiogroup">${ch.map(([id, t, p]) => `<button type="button" class="ios-row ${onbPick === id ? 'on' : ''}" data-act="onbpick" data-id="${id}" role="radio" aria-checked="${onbPick === id}"><span class="rt"><b>${t}</b><small>${p}</small></span><span class="radio"></span></button>`).join('')}</div>
-      <p class="ios-foot" style="--d:3">サンプルの削除や作り直しは、設定の「バックアップ・同期」でできます。</p>
+      <p class="ios-foot" style="--d:3">サンプルの削除や作り直しは、設定の「バックアップ」でできます。</p>
     </div>`;
     foot.innerHTML = `<button type="button" class="btn p onb-cta" data-act="onbgo" style="--d:4">はじめる</button><button type="button" class="onb-link" data-act="onbback">戻る</button>`;
   }
@@ -6745,14 +6745,27 @@ function guideSections() {
   ];
 }
 let gdOpen = 'daily';
+/* 説明の文には出てこない、同じ意味の言葉。検索だけに使う */
+const GD_ALSO = {
+  daily: ' やり方 はじめ方 取り消す 元に戻す',
+  abc: ' 忘れた 間隔 次回 評価',
+  add: ' 登録 章 カード',
+  rev: ' 並び替え 順番 検索 一覧 消す 削除',
+  time: ' タイマー ストップウォッチ アラーム 計る 消す 削除',
+  ana: ' グラフ 分析 統計',
+  sch: ' カレンダー スケジュール 消す 削除',
+  goal: ' カウントダウン ストリーク',
+  data: ' 復元 消えた 引っ越し 機種変'
+};
 rGd = function () {
-  const q = ($('#gdQ') && $('#gdQ').value.trim().toLowerCase()) || '';
+  const q = ($('#gdQ') && $('#gdQ').value.trim()) || '', words = findText(q).split(/\s+/).filter(Boolean);
   const secs = guideSections();
-  const strip = h => h.replace(/<[^>]+>/g, '').toLowerCase();
-  const list = secs.filter(([, , , t, body]) => !q || (t + strip(body)).toLowerCase().includes(q));
+  const hit = t => { const x = findText(t); return words.every(w => x.includes(w)); }; // 進捗表の検索と同じく、かな・カナ・全角を同じに扱う
+  const list = secs.filter(([id, , , t, body]) => hit(t + body.replace(/<[^>]+>/g, '') + (GD_ALSO[id] || '')));
+  const own = S.guide.filter(g => hit(g.t + g.d));
   $('#gdList').innerHTML = (list.length ? list.map(([id, c, ic, t, body]) => `<details class="gsec" data-gid="${id}" ${(q || gdOpen === id) ? 'open' : ''}><summary><span class="g-ic" style="background:${c}">${ic}</span><span class="g-t">${t}</span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="g-body">${body}</div></details>`).join('')
     : `<div class="empty">「${esc(q)}」に当てはまる説明は見つかりませんでした</div>`) +
-    (S.guide.length ? `<div class="ios-head" style="margin-top:14px">自分のメモ</div>` + S.guide.map(g => `<details class="gsec"><summary><span class="g-ic" style="background:#a1a1aa">${SVG.edit}</span><span class="g-t">${esc(g.t)}</span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="g-body" style="white-space:pre-line">${esc(g.d)}<div style="margin-top:10px"><button class="btn sm danger" data-act="gdel" data-id="${esc(g.id)}">このメモを削除</button></div></div></details>`).join('') : '');
+    (own.length ? `<div class="ios-head" style="margin-top:14px">自分のメモ</div>` + own.map(g => `<details class="gsec"><summary><span class="g-ic" style="background:#a1a1aa">${SVG.edit}</span><span class="g-t">${esc(g.t)}</span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="g-body" style="white-space:pre-line">${esc(g.d)}<div style="margin-top:10px"><button class="btn sm danger" data-act="gdel" data-id="${esc(g.id)}">このメモを削除</button></div></div></details>`).join('') : '');
 };
 $('#gdQ').addEventListener('input', () => rGd());
 document.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('gsec') && d.open && d.dataset.gid) gdOpen = d.dataset.gid; }, true);
@@ -8942,7 +8955,8 @@ guideSections = function () {
       <ul><li>「設定 → 目標」の「試験を追加」で試験名・試験日・<b>重要度</b>を登録すると、「今日」に残り日数が出ます。</li>
       <li><b>今日やること</b>：「今日」には、復習の残りと、勉強時間の目標まであとどれくらいかが出ます。押すと、その画面へ移ります。</li>
       <li><b>重要度</b>：本命・重要・ふつうの順に並び、いちばん上の試験が「今日」に大きく出ます。同じ重要度なら、試験日の近い順です。</li>
-      <li><b>1日の目標</b>：毎日解く問題数を決めると、進み具合がわかります。</li></ul>`],
+      <li><b>1日の目標</b>：毎日解く問題数を決めると、進み具合がわかります。</li>
+      <li><b>連続日数</b>：問題を解くか、勉強時間を記録した日が続くと増えます。「今日」の炎を押すと、燃え上がります。</li></ul>`],
     ['data', '#4f46e5', GI('<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>'), 'データを守る・同期する', `
       <ul><li><b>自動バックアップ</b>：毎日その日の最初の状態を端末に保存します（14日分）。「設定 → バックアップ」の「前の状態に戻す」から、好きな日に戻せます。</li>
       <li><b>ファイルに保存</b>：全データを1つのファイルに保存します。機種変更のときにも使えます。</li>

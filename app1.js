@@ -587,6 +587,7 @@ function unpack(o) {
   return o;
 }
 
+let recLost = false;
 function loadRoot() {
   for (const key of [LS, LS_V8]) {
     let r = null;
@@ -631,6 +632,7 @@ function loadRoot() {
   }
   const d0 = st || sample(), root = { v: 9, active: 'p1', profiles: [{ id: 'p1', name: 'メイン' }], data: { p1: d0 }, idxUpd: 0 };
   // この端末に記録が無かった印。クラウドの記録を1度読み終わるまでは、ここの中身（サンプル）でクラウドを上書きしない
+  recLost = !st; // はじめて開いた時か、端末の記録が消えた時
   if (!st) root.fresh = { i: d0.items.map(x => x.id), s: (d0.study || []).map(x => x.id) };
   return root;
 }
@@ -10260,4 +10262,33 @@ setTimeout(() => { try { fxAfterRender(); fxEnter(tab); } catch (e) {} }, 120);
   if (box) box.hidden = true;
   const b = document.querySelector('[data-act="tipsreset"]');
   if (b) b.hidden = true;
+})();
+
+/* ---------- 端末の記録だけが消えていた時は、自動バックアップから戻す ----------
+   記録は localStorage、自動バックアップは IndexedDB にある。記録が消えたり壊れたりしても、バックアップが残っていれば戻せる。
+   はじめて開いた時や、サンプルのままのバックアップしか無い時は、何もしない */
+(async function bringBack() {
+  if (!recLost) return;
+  let nr = null, day = '';
+  try {
+    for (const k of (await idbKeys('snap')).map(String).sort().reverse()) {
+      const o = await idbGet('snap', k), r = o && JSON.parse(o.json);
+      if (!r || r.fresh) continue;
+      nr = normRoot(r);
+      if (nr) { day = k; break; }
+    }
+  } catch (e) {}
+  if (!nr) return;
+  // 最初の1回だけ足す章や目標は、もう入っているので、もう一度足さない
+  seedsRan = true;
+  for (const k of ['sf_seed2_boki176', 'sf_seed2_stgoal', 'sf_seed2_cpa', 'sf_seed3_sort']) { try { localStorage.setItem(k, '1'); } catch (e) {} }
+  nr.onbDone = true;
+  R = nr;
+  S = R.data[R.active];
+  syncOverdueRollover(S);
+  sid = S.subj[0].id;
+  flt = 'all';
+  saveLocal();
+  render();
+  toast(`端末の記録が消えていたので、${md(day)}の自動バックアップから戻しました`);
 })();

@@ -461,5 +461,51 @@ void main(){
     acts.querySelectorAll('svg').forEach(x => x.remove());
   };
 }
+{
+  /* 目標の画面：追加の欄は「＋ 試験を追加」を押した時だけ出す */
+  const f = $('#gF'), d = document.createElement('details');
+  d.className = 'g-new';
+  d.innerHTML = '<summary>＋ 試験を追加</summary>';
+  $('#goalList').after(d);
+  d.append(f);
+  new MutationObserver(() => { if (d.open && !$('#gName').value) d.open = false; }).observe($('#goalList'), { childList: true }); // 追加し終えたら、閉じる
+}
+{
+  /* 予定の年：予定のある月だけを並べ、来年の分も続けて出す */
+  const old = rSchYear, cy = () => new Date().getFullYear();
+  const months = y => {
+    const keep = calY, t = document.createElement('template');
+    calY = y; t.innerHTML = old(); calY = keep;
+    t.content.querySelectorAll('.sc-year .sc-day').forEach(d => {
+      if (y !== calY) d.querySelectorAll('[data-act="ymon"]').forEach(b => { b.dataset.act = 'ymnext'; });
+      if (d.querySelector('.sc-none') && !d.classList.contains('td')) d.remove();
+    });
+    return t;
+  };
+  A.ymnext = m => { calY = cy() + 1; A.ymon(m); };
+  rSchYear = function () {
+    const t = months(calY), box = t.content.querySelector('.sc-year');
+    if (calY === cy()) {
+      const n = [...months(calY + 1).content.querySelectorAll('.sc-year .sc-day')];
+      if (n.length) { const h = document.createElement('div'); h.className = 'yr-n'; h.textContent = `${calY + 1}年`; box.append(h, ...n); }
+    }
+    if (!box.children.length) box.innerHTML = '<div class="sc-none">予定なし</div>';
+    return t.innerHTML;
+  };
+}
+{
+  /* 進捗表が空の時：残っている科目へ、1回押すだけで移る */
+  const old = emptyText;
+  A.nextsub = id => A.sub(id);
+  emptyText = function () {
+    const words = findWords(), due = curFltObj().rule === 'due';
+    if (!words.length && !due) return old();
+    const list = S.subj.filter(x => x.id !== sid).map(x => [x, S.items.filter(i => i.sid === x.id && (words.length ? findHit(i, words) : isDue(i))).length]).filter(x => x[1]);
+    if (!list.length) return old();
+    const here = words.length ? S.items.filter(i => i.sid === sid && findHit(i, words)).length : 0;
+    return `<b class="nx-t">${words.length ? (here ? `この科目のほかの絞り込みに${here}問` : `${esc(sub(sid).name)}にはありません`) : `${esc(sub(sid).name)}${S.items.some(i => i.sid === sid && i.hist.some(h => h.d === TD)) ? 'は終わりました' : 'は、今日はありません'}`}</b>` +
+      list.map(([x, n]) => `<button type="button" class="nx" data-act="nextsub" data-id="${esc(x.id)}"><i style="background:${x.color}"></i><span>${esc(x.name)}へ</span><small>${n}問</small>${SVG.right || '›'}</button>`).join('');
+  };
+}
 tmSig = '';
 render();

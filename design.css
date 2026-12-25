@@ -249,3 +249,53 @@
 #qBody .q-his .hist em { display: none; }
 #qBody .q-tx { display: flex; justify-content: space-between; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #qBody .q-tx .btn { width: auto !important; min-height: 48px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--ac-text) !important; font-size: 15px !important; }
+/* 目標の画面：1件を1行にし、追加は押した時だけ出す */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-row, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-row .swr-in, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal > .card { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: var(--bg, Canvas) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-row .swr-in { padding: 14px 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-row { border-bottom: 1px solid var(--line) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-row .btn.sm { border: 0 !important; background: none !important; box-shadow: none !important; color: var(--ac-text) !important; padding-inline: 8px 0 !important; min-height: 44px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-row .swr-in:not(:has([aria-expanded="true"])) .impseg, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal:not(:has([aria-expanded="true"])) .swr-hint { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal:has(.gl-row [aria-expanded="true"]) .g-new { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .g-new > summary { list-style: none; min-height: 52px; display: flex; align-items: center; padding: 0 4px; color: var(--ac-text); font-weight: 700; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .g-new > summary::-webkit-details-marker { display: none; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .g-new[open] > summary { color: inherit; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .g-new > form { padding: 4px 4px 16px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal > .card { border-top: 1px solid var(--line) !important; padding: 12px 4px !important; display: flex !important; flex-direction: row !important; align-items: center; justify-content: space-between; gap: 8px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal > .card .row { flex: none; flex-wrap: nowrap !important; gap: 8px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal > .card .mut { font-size: 0; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal > .card .mut::after { content: "問"; font-size: 15px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dgIn { width: 64px !important; text-align: right; }
+/* 予定の年：来年の見出し */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .yr-n { padding: 28px 4px 8px; font-size: 15px; font-weight: 700; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-year > .sc-none { padding: 16px 4px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-year :is(.sc-in, .sc-row, .sc-exam) { border: 0 !important; box-shadow: none !important; background-color: var(--bg, Canvas) !important; padding-left: 0 !important; }
+/* 設定の中の画面：枠をやめ、線で区切った行にする */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dMenu .view-pane:not(#ms-goal) > .card { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; padding: 18px 4px !important; margin: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dMenu .view-pane:not(#ms-goal):has(> .card) { gap: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dMenu .view-pane:not(#ms-goal) > .card + .card { border-top: 1px solid var(--line) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dMenu .view-pane .card > .tgl { padding: 0 !important; margin: 0 !important; border: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-view > .card:has(> .seg) { display: grid !important; grid-template-columns: 6.5em minmax(0, 1fr); align-items: center; gap: 8px !important; padding: 10px 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-view > .card > .seg + .mut, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-view .tgl .mut, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd > .card > b + .mut, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd #sndList + .tgl .mut { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd .snd-list { gap: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd .snd-row { gap: 0 !important; border-bottom: 1px solid var(--line) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd .snd-row > button { border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; min-height: 50px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd .snd-pick { padding-left: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-subj .srow, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-subj .srow .swr-in { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: var(--bg, Canvas) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-subj .srow { border-bottom: 1px solid var(--line) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-acct .li { border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-acct .li .swr-in { background: var(--bg, Canvas) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-iv .ivg { display: block !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-iv .ivc { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; padding: 7px 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-iv .ivc > span { font-size: 15px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-iv .ivc input { width: 64px !important; text-align: right !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-subj .srows { gap: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-subj .cdotbtn { width: 28px !important; height: 28px !important; border-radius: 8px !important; }
+/* 進捗表が空の時：次の科目へ移る行 */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .empty:has(.nx) { border: 0 !important; background: none !important; padding: 28px 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .nx-t { display: block; margin-bottom: 20px; color: var(--ink, inherit); font-size: 17px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .nx { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 0 4px; border: 0; border-top: 1px solid var(--line); border-radius: 0 !important; background: none; color: var(--ac-text); font: inherit; font-size: 17px; font-weight: 700; text-align: left; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .nx:last-child { border-bottom: 1px solid var(--line); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .nx i { width: 4px; height: 20px; border-radius: 2px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .nx span { flex: 1; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .nx small { color: var(--mut); font-size: 15px; font-weight: 400; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .nx svg { width: 18px; height: 18px; }

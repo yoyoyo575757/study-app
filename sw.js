@@ -1,7 +1,7 @@
 /* 開く時は index.html だけを確かめる。前と同じ版なら、残りは端末に覚えた分をすぐ使う（速い）。
    新しい版なら、全部をネットから読む。ネットが遅い・つながらない時は、覚えた版で開く。
    このため、何かを変えたら必ず index.html の SF_PWA_VER と、下の CACHE の番号を上げる */
-const CACHE = 'studyflow-v59';
+const CACHE = 'studyflow-v60';
 const KEEP = 'studyflow-keep-1'; // 音とアイコン。めったに変わらないので、版が変わっても取り直さない。中身を変えた時だけ番号を上げる
 const FONTS = 'studyflow-fonts'; // 文字の形は版が変わっても残す
 const WAIT = 800; // これより待たせる時は、覚えた版で開く。新しい版は裏で受け取り、update.js がじゃまにならない時に入れ替える
@@ -9,14 +9,27 @@ const CORE = ['./', 'index.html', 'app1.js', 'app1.css', 'app2.css', 'manifest.w
 const BIG = ['icon-180.png', 'icon-192.png', 'icon-512.png', 'snd-bell.txt', 'snd-digital.txt', 'snd-ding.txt', 'snd-echo.txt', 'snd-marimba.txt', 'flame-c.mp3'];
 const fromNet = new Set(); // 新しい版を読み込んでいる画面
 
+// 配信の途中に残った古い分を受け取らないように、版の番号を付けて読む
+const take = async (name, u) => {
+  const res = await fetch(u + '?v=' + name, { cache: 'reload' });
+  if (!res.ok) throw new Error(u + ' ' + res.status);
+  await (await caches.open(name)).put(u, res.clone());
+  return res;
+};
+const taking = new Map(); // 読んでいる途中の音とアイコン。同じものを2回読まない
+const takeBig = u => {
+  if (!taking.has(u)) taking.set(u, take(KEEP, u).finally(() => taking.delete(u)));
+  return taking.get(u).then(r => r.clone());
+};
+/* 音とアイコンは大きいので、新しい版の受け取りを待たせない。足りない分だけを裏で読み、読めなければ次に開いた時にもう一度読む */
+const fillBig = async () => {
+  const c = await caches.open(KEEP);
+  await Promise.all(BIG.map(async u => { if (!await c.match(u)) await takeBig(u).catch(() => {}); }));
+};
+
 self.addEventListener('install', e => {
-  const store = (name, list) => caches.open(name).then(c => Promise.all(list.map(async u => {
-    if (name === KEEP && await c.match(u)) return;
-    const res = await fetch(u + '?v=' + name, { cache: 'reload' }); // 配信の途中に残った古い分を受け取らないように、版の番号を付けて読む
-    if (!res.ok) throw new Error(u + ' ' + res.status);
-    await c.put(u, res);
-  })));
-  e.waitUntil(Promise.all([store(CACHE, CORE), store(KEEP, BIG)]).then(() => self.skipWaiting()));
+  fillBig().catch(() => {});
+  e.waitUntil(Promise.all(CORE.map(u => take(CACHE, u))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => ![CACHE, KEEP, FONTS].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -41,6 +54,8 @@ async function openPage(e) {
 async function part(e) {
   const big = await caches.open(KEEP).then(c => c.match(e.request, { ignoreSearch: true }));
   if (big) return big;
+  const name = new URL(e.request.url).pathname.split('/').pop();
+  if (BIG.includes(name)) return takeBig(name);
   const old = await saved(e.request);
   if (old && !fromNet.has(e.clientId)) return old;
   try {
@@ -63,6 +78,9 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin === location.origin) e.respondWith(req.mode === 'navigate' ? openPage(e) : part(e));
+  if (url.origin === location.origin) {
+    e.respondWith(req.mode === 'navigate' ? openPage(e) : part(e));
+    if (req.mode === 'navigate') e.waitUntil(fillBig().catch(() => {}));
+  }
   else if (/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) e.respondWith(font(e));
 });

@@ -426,19 +426,9 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList .more-btn { display: none !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList .fs-b > small { margin-right: 6px !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList .pc-top-actions .tag { margin-right: 6px !important; }
-/* 連続日数の炎を大きく。押すと画面いっぱいに出る */
+/* 連続日数の炎を大きく。押す、なぞる、長押しで遊べる */
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-t:has(.fl-on) { min-height: 100px; }
-:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz .hw-streak { cursor: pointer; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-/* 炎を大きく見る画面 */
-#fireBig { position: fixed; inset: 0; z-index: 400; overflow: hidden; background: #000; color: #fff; opacity: 0; transition: opacity 0.25s; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-#fireBig[hidden] { display: none; }
-#fireBig.on { opacity: 1; }
-#fireBig canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#fireBig .fb-n { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 9vh); text-align: center; pointer-events: none; text-shadow: 0 0 34px var(--fb), 0 2px 14px rgba(0, 0, 0, 0.75); }
-#fireBig .fb-n p { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 0; transform: scale(0.5); opacity: 0; transition: transform 0.7s cubic-bezier(0.2, 1.7, 0.4, 1) 0.2s, opacity 0.3s 0.2s; }
-#fireBig.on .fb-n p { transform: none; opacity: 1; }
-#fireBig .fb-n b { font-size: 128px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
-#fireBig .fb-n span { font-size: 24px; font-weight: 800; }
-#fireBig .fb-n small { display: block; margin-top: 6px; font-size: 16px; font-weight: 700; }
-#fireBig .fb-x { position: absolute; top: calc(env(safe-area-inset-top) + 8px); right: 8px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: #fff; outline: none; filter: drop-shadow(0 1px 4px #000); }
-#fireBig .fb-x svg { width: 26px; height: 26px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz .hw-streak { cursor: pointer; touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+/* 炎を押すと、画面の上に重なって燃え上がる。押すのをじゃましない */
+#fireUp { position: fixed; inset: 0; z-index: 300; width: 100%; height: 100%; pointer-events: none; }
+#fireUp[hidden] { display: none; }

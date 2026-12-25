@@ -819,16 +819,16 @@ function gradeRowBtns(i, iv) {
   }).join('');
   return `<div class="gr">${gBtns}</div>`;
 }
+/* 勉強した日：問題を解いた日と、勉強時間を記録した日。id を渡すと、その科目だけ */
+function studyDays(id = 'all') {
+  const days = new Set();
+  for (const i of S.items) if (id === 'all' || i.sid === id) for (const h of i.hist) days.add(h.d);
+  for (const x of S.study || []) if (x.min > 0 && (id === 'all' || x.sid === id)) days.add(x.d);
+  return days;
+}
 /* ストリーク（連続学習日数）＆累計演習数の計算 */
 function calcStreak() {
-  const dates = new Set();
-  let totalHits = 0;
-  for (const i of S.items) {
-    for (const h of i.hist) {
-      dates.add(h.d);
-      totalHits++;
-    }
-  }
+  const dates = studyDays(), totalHits = S.items.reduce((n, i) => n + i.hist.length, 0);
   let streak = 0, cur = TD;
   if (!dates.has(cur)) cur = addD(TD, -1);
   while (dates.has(cur)) {
@@ -8233,13 +8233,13 @@ rDash = function () {
   const dueAll = S.items.filter(isDue).sort(byNext), due = applyFocus(dueAll);
   const doneT = S.items.filter(i => !isDue(i) && i.hist.some(h => h.d === TD)).length;
   const tot = due.length + doneT, pct = tot ? Math.round(doneT / tot * 100) : 0, w = weekCmp();
-  const { streak } = calcStreak();
+  const { streak } = calcStreak(), sDays = studyDays();
   const greet = !due.length
     ? (tot ? '今日の分はおわりました。おつかれさま！' : (S.items.length ? '今日の復習はありません' : 'まず、問題を追加しよう'))
     : !doneT ? '今日も1問から始めよう' : `あと${due.length}問。この調子！`;
   const wkDays = w.days.map(x => {
-    const st = x.ca ? 'on' : x.a > TD ? 'fu' : '';
-    return `<div class="hw-d ${st}${x.a === TD ? ' td' : ''}"><span>${DN[dow(x.a)]}</span><i aria-label="${x.ca ? '勉強した日' : x.a > TD ? 'これから' : '勉強していない日'}">${x.ca ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg>' : ''}</i></div>`;
+    const on = sDays.has(x.a), st = on ? 'on' : x.a > TD ? 'fu' : '';
+    return `<div class="hw-d ${st}${x.a === TD ? ' td' : ''}"><span>${DN[dow(x.a)]}</span><i aria-label="${on ? '勉強した日' : x.a > TD ? 'これから' : '勉強していない日'}">${on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg>' : ''}</i></div>`;
   }).join('');
   const flame = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.4 3-1.3 4.7-2.9 6.3C7.6 10.3 6 12 6 14.8 6 18.4 8.7 21 12 21s6-2.6 6-6.2c0-2.3-1-4-2.2-5.4-.3 1.4-1 2.4-2.1 2.9.4-3.6-.6-7-1.7-8.8Z"/></svg>';
   $('#hero').innerHTML = `
@@ -9472,20 +9472,21 @@ let PKX = null; // ホイールで「決定」した時の行き先（科目を�
 const rpT = (m, big) => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h >= 100 && !big ? `${h}<i>時間</i>` : h ? `${h}<i>時間</i>${r ? `${r}<i>分</i>` : ''}` : `${r}<i>分</i>`; };
 const rpB = (m, big) => `<b class="rp-t" data-min="${Math.round(m)}"${big ? ' data-big="1"' : ''}>${rpT(m, big)}</b>`;
 const RP_AR = { up: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10V2"/><path d="m2.5 5.5 3.5-3.5 3.5 3.5"/></svg>', dn: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v8"/><path d="m2.5 6.5 3.5 3.5 3.5-3.5"/></svg>' };
-function rpBest(all) {
+function rpBest(all, studied) {
   const by = new Map();
   for (const x of all) if (x.d <= TD && x.min > 0) by.set(x.d, (by.get(x.d) || 0) + x.min);
-  const days = [...by.keys()].sort();
+  // 続けた日数は「今日」の画面と同じ数え方（問題を解いた日か、時間を記録した日）
+  const days = [...studied].filter(d => d <= TD).sort();
   let bestD = '', bestM = 0, run = 0, mxRun = 0, prev = '';
   for (const d of days) {
-    if (by.get(d) > bestM) { bestM = by.get(d); bestD = d; }
+    if ((by.get(d) || 0) > bestM) { bestM = by.get(d); bestD = d; }
     run = prev && addD(prev, 1) === d ? run + 1 : 1;
     if (run > mxRun) mxRun = run;
     prev = d;
   }
-  let cur = 0, d = by.has(TD) ? TD : addD(TD, -1);
-  while (by.has(d)) { cur++; d = addD(d, -1); }
-  return { bestD, bestM, mxRun, cur, n: days.length };
+  let cur = 0, d = studied.has(TD) ? TD : addD(TD, -1);
+  while (studied.has(d)) { cur++; d = addD(d, -1); }
+  return { bestD, bestM, mxRun, cur, n: by.size };
 }
 rStudyAna = function () {
   const box = $('#anaStudy');
@@ -9493,7 +9494,7 @@ rStudyAna = function () {
   const f = anaSid, all = (S.study || []).filter(x => f === 'all' || x.sid === f), from30 = addD(TD, -29);
   const tD = studySum(all.filter(x => x.d === TD)), tM = studySum(all.filter(x => x.d.slice(0, 7) === TD.slice(0, 7))), tA = studySum(all);
   const bySub = S.subj.map(s => ({ s, m: studySum(all.filter(x => x.sid === s.id && x.d >= from30 && x.d <= TD)) })).filter(x => x.m).sort((a, b) => b.m - a.m);
-  const bm = Math.max(1, ...bySub.map(x => x.m)), bt = bySub.reduce((a, x) => a + x.m, 0) || 1, b = rpBest(all);
+  const bm = Math.max(1, ...bySub.map(x => x.m)), bt = bySub.reduce((a, x) => a + x.m, 0) || 1, b = rpBest(all, studyDays(f));
   const bd = b.bestD ? (b.bestD === TD ? '今日' : (b.bestD.slice(0, 4) !== TD.slice(0, 4) ? b.bestD.slice(0, 4) + '年' : '') + dayLbl(b.bestD)) : '';
   const nw = t => `<em class="rp-new">${t}</em>`;
   box.innerHTML = `<h2 class="rp-sh">勉強時間</h2>

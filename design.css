@@ -381,3 +381,48 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet .tgl { min-height: 66px !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dTmSet [data-act="sndopen"] { border-bottom: 0 !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .an-gone { display: none !important; }
+/* 進捗表の表：行を低くし、出来と次回だけを出す */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tblWrap { border: 0 !important; border-radius: 0 !important; background: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tbl :is(th, td):last-child { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tbl tbody td { height: 58px !important; padding-block: 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tbl :is(th, td) { background-color: var(--bg, Canvas) !important; border-inline: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tbl th { height: 36px !important; padding-block: 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tbl th > div, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tbl .memo-pill, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tbl td.ck > span:only-child { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tbl [hidden] { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tbl .t-first b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* 明日へ送る確認：枠と説明をなくし、名前を1行ずつ並べる */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dRest :is(#restMsg, .mut, .rest-btns [data-act="close"]) { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dRest .rest-list { gap: 0 !important; padding: 0 !important; border-radius: 0 !important; background: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dRest .rest-list li { min-height: 46px !important; border-bottom: 1px solid var(--line) !important; font-size: 15px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dRest .rest-list li:last-child { border-bottom: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dRest .rest-btns { grid-template-columns: 1fr !important; }
+/* PDF出力・印刷：形式を1行ずつ並べ、今の形式にだけ印を付ける */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dPrint :is(.pf-ic, .pf-tags, .pf-t small, #pDef, .sh-b > .fl > span) { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dPrint .pfmts { display: block !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dPrint .pfmt { width: 100% !important; min-height: 48px !important; padding: 0 2px !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dPrint .pf-t b { font-weight: 500 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dPrint .pfmt.on .pf-t b { font-weight: 700 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dPrint .pfmt.on::after { content: "" !important; width: 7px !important; height: 13px !important; margin-right: 8px !important; border: solid var(--ac-text) !important; border-width: 0 2.4px 2.4px 0 !important; transform: rotate(45deg) translate(-2px, -2px) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dPrint .pd-more > summary { display: flex !important; align-items: center !important; min-height: 44px !important; padding: 0 2px !important; color: var(--mut) !important; font-size: 14px !important; list-style: none !important; cursor: pointer !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dPrint .pd-more > summary::-webkit-details-marker { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dPrint .pd-more > summary::after { content: "" !important; width: 7px !important; height: 7px !important; margin-left: 9px !important; border: solid currentColor !important; border-width: 0 1.8px 1.8px 0 !important; transform: translateY(-2px) rotate(45deg) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dPrint .pd-more[open] > summary::after { transform: translateY(2px) rotate(225deg) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dPrint .sh-b > .row { display: grid !important; grid-template-columns: 1.6fr 1fr 1fr !important; gap: 8px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dPrint .sh-b > .row .btn { width: 100% !important; padding-inline: 6px !important; }
+/* バックアップ：1行ずつ */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .card:first-child > .row > b, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .tgl .mut, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .bk-f .card > b, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .bk-f .card > .row.sb > b, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data #snapList > .mut:first-child:not(:only-child) { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data #bkBadge { padding: 0 !important; background: none !important; color: var(--mut) !important; font-size: 14px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data { gap: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .card { border: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .bk-f { border-top: 1px solid var(--line) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .bk-f > summary { display: flex !important; align-items: center !important; justify-content: space-between !important; min-height: 54px !important; padding: 0 4px !important; font-size: 16px !important; font-weight: 600 !important; list-style: none !important; cursor: pointer !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .bk-f > summary::-webkit-details-marker { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .bk-f > summary::after { content: "" !important; width: 8px !important; height: 8px !important; margin-right: 6px !important; border: solid var(--mut) !important; border-width: 0 1.8px 1.8px 0 !important; transform: translateY(-2px) rotate(45deg) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .bk-f[open] > summary::after { transform: translateY(2px) rotate(225deg) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .bk-f[open] { padding-bottom: 16px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .bk-f > .card { padding: 0 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-data .bk-f > .btn { margin-top: 12px !important; }
+/* 進捗表：章ごとの「…」を出さない */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList .more-btn { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList .fs-b > small { margin-right: 6px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #cardList .pc-top-actions .tag { margin-right: 6px !important; }

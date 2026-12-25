@@ -599,5 +599,64 @@ void main(){
   heatHtml = () => '';
   rHeatCtl = () => {};
 }
+{
+  /* 進捗表の表：行を低くして見わたせるようにする。押すと、カードと同じ A・B・C の画面が出る */
+  const t = $('#tbl');
+  const fix = () => t.querySelectorAll('tbody td[data-act="edit"]').forEach(c => { c.dataset.act = 'tdq'; c.removeAttribute('title'); });
+  new MutationObserver(fix).observe(t, { childList: true, subtree: true });
+  /* どの章もまだの回の列は出さない。次回の日付がすぐ見える */
+  const trim = () => {
+    const rows = [...t.rows]; if (rows.length < 2) return;
+    const n = rows[0].cells.length;
+    if (n < 5 || rows.some(r => r.cells.length !== n)) return;
+    for (let c = 2; c < n - 2; c++) {
+      const none = rows.slice(1).every(r => !r.cells[c].querySelector('.tcell'));
+      rows.forEach(r => { r.cells[c].hidden = none; });
+    }
+  };
+  new MutationObserver(trim).observe(t, { childList: true, subtree: true });
+  fix(); trim();
+}
+{
+  /* 明日へ送る確認：何問を、いつへ。章の名前とボタンだけにする */
+  const open0 = openRestConfirm;
+  openRestConfirm = targets => {
+    open0(targets);
+    const d = addD(TD, 1);
+    $('#dRest .sh-h b').textContent = `${targets.length}問を ${md(d)}（${'日月火水木金土'[new Date(d + 'T00:00').getDay()]}）へ送る`;
+    $('#restGo').textContent = '明日へ送る';
+  };
+}
+{
+  /* PDF出力・印刷：形式は1行ずつ。向きとタイトルはたたみ、ボタンのすぐ下に見本を出す */
+  const b = $('#dPrint .sh-b'), more = document.createElement('details');
+  more.className = 'pd-more';
+  more.innerHTML = '<summary>向き・タイトル</summary>';
+  more.append(b.querySelector('.fr'));
+  b.querySelector('.row').before(more);
+  b.querySelector('[data-act="png"]').textContent = '画像';
+  const print0 = A.print;
+  A.print = () => { more.open = false; print0(); };
+}
+{
+  /* バックアップ：保存だけを出しておき、戻す・同期・CSV は1行ずつたたむ */
+  const box = $('#ms-data'), cards = [...box.children], first = cards[0];
+  const fold = (name, ...els) => {
+    const d = document.createElement('details'), s = document.createElement('summary');
+    d.className = 'bk-f'; s.textContent = name; d.append(s, ...els); box.append(d);
+    return d;
+  };
+  const folds = [fold('前の状態に戻す', $('#snapList'), first.querySelector('[data-act="bkload"]')), ...['ほかの端末と同期', 'CSV', 'サンプル'].map((n, k) => fold(n, cards[k + 1]))];
+  first.querySelector('[data-act="bknow"]').textContent = 'ファイルに保存';
+  const sect0 = showMenuSect;
+  showMenuSect = id => { if (id === 'data') folds.forEach(d => { d.open = false; }); return sect0(id); };
+}
+{
+  /* 進捗表：章ごとの「…」をなくす。行のどこを押しても、同じことができる画面が出る */
+  $('#cardList').addEventListener('click', e => {
+    const c = e.target.closest('[data-item-id]');
+    if (c && !e.defaultPrevented && !e.target.closest('[data-act], button, a, input, .drag-h')) openQuick(c.dataset.itemId);
+  });
+}
 tmSig = '';
 render();

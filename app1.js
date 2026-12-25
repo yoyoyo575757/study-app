@@ -701,12 +701,15 @@ const isDue = i => !i.done && !isFresh(i) && !!i.next && i.next <= TD;
 const byNext = (a, b) => (a.next || '').localeCompare(b.next || '') || a.label.localeCompare(b.label, 'ja', { numeric: true });
 const bySt = (a, b) => a.s.localeCompare(b.s);
 const pname = () => (R.profiles.find(p => p.id === R.active) || { name: 'メイン' }).name;
+let savedNow = ''; // この画面が最後に保存した（受け取った）記録の文
 let lastSave = '', saveBad = false; // saveBad: 直前の保存に失敗している
 
 function saveLocal() {
   window._ds = (window._ds || 0) + 1; // v27: 記録が変わった印（画面の作り直しが要るかの判断に使う）
   try {
-    localStorage.setItem(LS, JSON.stringify(R));
+    const text = JSON.stringify(R);
+    localStorage.setItem(LS, text);
+    savedNow = text;
     lastSave = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
     saveBad = false;
     return true;
@@ -10355,4 +10358,28 @@ setTimeout(() => { try { fxAfterRender(); fxEnter(tab); } catch (e) {} }, 120);
   saveLocal();
   render();
   toast(`端末の記録が消えていたので、${md(day)}の自動バックアップから戻しました`);
+})();
+
+/* ---------- 2つの画面で同時に開いた時：もう片方で変わった記録を受け取る ----------
+   受け取らずに保存すると、もう片方で付けた記録を古い内容で上書きしてしまう。見ているアカウントは、この画面のまま変えない */
+(() => {
+  function take() {
+    const text = savedText();
+    if (!text || text === savedNow) return;
+    let nr = null;
+    try { nr = normRoot(JSON.parse(text)); } catch (e) {}
+    if (!nr) return;
+    savedNow = text;
+    if (nr.data[R.active]) nr.active = R.active;
+    R = nr;
+    S = R.data[R.active];
+    if (!S.subj.some(s => s.id === sid)) sid = S.subj[0].id;
+    window._ds = (window._ds || 0) + 1; // 画面の作り直しが要る印（saveLocal と同じ）
+    render();
+    if ($('#dMenu').open) rMenu();
+  }
+  addEventListener('storage', e => { if (e.key === LS) take(); });
+  // 裏で止まっていた間の変更は、知らせが届かないことがあるので、戻った時にも確かめる
+  addEventListener('pageshow', take);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) take(); });
 })();

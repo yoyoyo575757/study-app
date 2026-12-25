@@ -1699,6 +1699,13 @@ function openEdit(id) {
   openD('dEdit');
 }
 const nameKey = t => findText(t).replace(/\s+/g, ''); // 同じ名前かどうかを比べる時の形
+// 続けて追加する時の、次の名前。「問3」→「問4」。「3.商品売買」のように番号の後に章名がある時は、章名は次と違うので「4.」まで入れる
+function nextLabel(l) {
+  const m = l.match(/^(.*?)(\d+)(\D*)$/);
+  if (!m) return { label: '', typeName: false };
+  const head = m[1] + (parseInt(m[2], 10) + 1), named = m[3].match(/^([^.．、:：\s]{0,2}[.．、:：\s]+)[^.．、:：\s]/);
+  return { label: head + (named ? named[1] : m[3]), typeName: !!named };
+}
 function addItems() {
   const tsid = $('#aSubj').value || S.subj[0].id, g = aGrade, d = fixD($('#aDate').value) || today(), iv = IV();
   sid = tsid;
@@ -1713,8 +1720,8 @@ function addItems() {
     if (!l) { $('#aLabel').focus(); toast('問題名（または番号）を入力してください'); return; }
     const it = mk(l, memoVal);
     S.items.push(it);
-    const nx = l.match(/^(.*?)(\d+)(\D*)$/);
-    $('#aLabel').value = nx ? nx[1] + (parseInt(nx[2], 10) + 1) + nx[3] : '';
+    const nx = nextLabel(l);
+    $('#aLabel').value = nx.label;
     if ($('#aMemo')) $('#aMemo').value = '';
     commit();
     toast(`${have.has(nameKey(l)) ? '同じ名前の問題がもうあります。' : ''}「${l}」を追加 → ${it.hist.length ? '次回 ' + md(it.next) : '最初にA・B・Cを付けた日から復習が始まります'}`, () => {
@@ -1722,7 +1729,7 @@ function addItems() {
       commit();
     });
     $('#aLabel').focus();
-    try { $('#aLabel').select(); } catch (e) {}
+    try { if (nx.typeName) $('#aLabel').setSelectionRange(nx.label.length, nx.label.length); else $('#aLabel').select(); } catch (e) {}
   } else {
     const pre = $('#bPre').value.trim(), suf = $('#bSuf').value.trim();
     const a = parseInt($('#b1').value, 10), b = parseInt($('#b2').value, 10);

@@ -4771,6 +4771,24 @@ function rSortOpts() {
 
 /* ---------- 14. 写真 ---------- */
 let _thumbUrls = [], imgCur = null;
+/* 削除した写真は、取り消しや「前の状態に戻す」で戻せるように、15日たってから端末から消す（自動バックアップは14日分） */
+const LS_TRASH = 'sf_img_trash';
+function trashGet() { try { return JSON.parse(localStorage.getItem(LS_TRASH)) || {}; } catch (e) { return {}; } }
+function imgTrash(id, on) {
+  const t = trashGet();
+  if (on) t[id] = today(); else delete t[id];
+  try { localStorage.setItem(LS_TRASH, JSON.stringify(t)); } catch (e) {}
+}
+async function emptyTrash() {
+  const t = trashGet(), old = Object.keys(t).filter(id => dd(t[id], today()) >= 15);
+  if (!old.length || recLost) return;
+  const used = new Set(R.profiles.flatMap(p => ((R.data[p.id] || {}).items || []).flatMap(i => i.imgs || [])));
+  for (const id of old) {
+    if (!used.has(id)) { try { await idbDel('img', id); } catch (e) { continue; } }
+    imgTrash(id, false);
+  }
+}
+setTimeout(emptyTrash, 5000);
 async function compressImg(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -4816,7 +4834,7 @@ $('#eImgIn').addEventListener('change', async e => {
       n++;
     } catch (err) {}
   }
-  if (n) { commit(); if (edId === i.id) rEditImgs(i); toast(`写真を${n}枚追加しました`); }
+  if (n) { commit(); if (edId === i.id) rEditImgs(i); toast(n < files.length ? `写真を${n}枚追加しました。残りの${files.length - n}枚は追加できませんでした` : `写真を${n}枚追加しました`); }
   else toast('写真を保存できませんでした');
 });
 
@@ -5375,11 +5393,21 @@ Object.assign(A, {
   },
   imgdel: (_, b) => {
     if (!armDeleteBtn(b)) return;
-    const i = S.items.find(x => x.id === edId);
-    if (i) { i.imgs = (i.imgs || []).filter(x => x !== imgCur); commit(); rEditImgs(i); }
-    idbDel('img', imgCur).catch(() => {});
+    const i = S.items.find(x => x.id === edId), img = imgCur, at = i ? (i.imgs || []).indexOf(img) : -1;
     closeD('dImg');
-    toast('写真を削除しました');
+    if (at < 0) return;
+    i.imgs = i.imgs.filter(x => x !== img);
+    imgTrash(img, true);
+    commit();
+    rEditImgs(i);
+    toast('写真を削除しました', () => {
+      const it = S.items.find(x => x.id === i.id);
+      if (!it) { toast('問題がないため、写真を戻せませんでした'); return; }
+      if (!(it.imgs || []).includes(img)) it.imgs = [...(it.imgs || []).slice(0, at), img, ...(it.imgs || []).slice(at)];
+      imgTrash(img, false);
+      commit();
+      if (edId === it.id && $('#dEdit').open) rEditImgs(it);
+    });
   },
   bknow: () => backupNow(),
   bkload: () => { const f = $('#fiBk'); f.value = ''; f.click(); },

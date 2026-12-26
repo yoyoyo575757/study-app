@@ -31,10 +31,21 @@
         ${items.map(i => `<section><h4>${esc(i.t)}</h4><dl>${row('前', i.was)}${row('今', i.now)}${row('理由', i.why)}${row('使い方', i.how)}</dl></section>`).join('')}</details>`;
     }).join('');
   }
-  const more = (name, us, seen) => us.length ? `<details class="upd-m"><summary><span>${name} ${us.length}件${us.some(u => u.at > seen) ? isNew : ''}</span></summary>${rows(us, seen)}</details>` : '';
+  const more = (name, us, seen) => us.length ? `<details class="upd-m"><summary><span>${name} ${us.length}件${us.some(u => u.at > seen) ? isNew : ''}</span></summary></details>` : '';
+  // たたんだ所の中身は、開く時に作る（履歴が増えても、ベルがすぐ開くように）
+  let folds = [];
+  function fill(d) {
+    const f = d && !d.dataset.full && folds[[...body.querySelectorAll('.upd-m')].indexOf(d)];
+    if (!f) return;
+    d.dataset.full = '1';
+    d.insertAdjacentHTML('beforeend', rows(...f));
+  }
+  body.addEventListener('click', e => { const s = e.target.closest('.upd-m > summary'); if (s) fill(s.parentElement); }, true);
+  body.addEventListener('toggle', e => { if (e.target.matches('.upd-m')) fill(e.target); }, true);
   // 見た目や使い方が変わったものを先に出し、不具合の直し（fix: 1）は下にまとめる
   function render(seen) {
     const key = list.filter(u => !u.fix), fix = list.filter(u => u.fix);
+    folds = [key.slice(5), fix].filter(us => us.length).map(us => [us, seen]);
     body.innerHTML = rows(key.slice(0, 5), seen) + more('前の更新', key.slice(5), seen) + more('不具合の直し', fix, seen) || '<p class="mut">まだ更新はありません。</p>';
     body.append(reload);
     body.scrollTop = 0;

@@ -50,6 +50,7 @@ const bad = [], ok = (c, m) => { console.log(c ? 'ok  ' : 'NG  ', m); if (!c) ba
   ok(await pg.evaluate(() => document.querySelector('#bellBtn').classList.contains('has-new')), '未読の点が付く');
   await pg.click('#bellBtn'); await pg.waitForTimeout(700); await shot('bell');
   ok((await open()).includes('dUpd'), 'ベルで開く');
+  for (const s of await pg.$$('#updBody .upd-m > summary')) await s.evaluate(e => e.click()); // たたんだ所は、開いた時に中身ができる
   ok(await pg.evaluate(() => document.querySelectorAll('#updBody .upd').length === SF_UPDATES.length && SF_UPDATES.every((u, i, a) => /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(u.at) && (!i || a[i - 1].at >= u.at))), '履歴がすべて新しい順に出る');
   ok(await pg.evaluate(() => { const v = SF_UPDATES[0].v; return !v || v === SF_PWA_VER; }), '版の表示と履歴が一致');
   await pg.click('#dUpd [data-act="close"]'); await pg.waitForTimeout(500);

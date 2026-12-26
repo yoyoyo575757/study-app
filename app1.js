@@ -10475,3 +10475,17 @@ setTimeout(() => { try { fxAfterRender(); fxEnter(tab); } catch (e) {} }, 120);
   addEventListener('pageshow', take);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) take(); });
 })();
+
+/* ---------- 端末に保存できなかった時：保存できるようになったら、操作を待たずに保存し直す ----------
+   もう片方の画面が先に保存していた時は、上書きしないように、次の操作まで待つ */
+(() => {
+  function again() {
+    if (!saveBad) return;
+    const text = savedText();
+    if (text && text !== savedNow) return;
+    if (saveLocal()) rSync();
+  }
+  setInterval(again, 5000);
+  addEventListener('pagehide', again);
+  document.addEventListener('visibilitychange', again);
+})();

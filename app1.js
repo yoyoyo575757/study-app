@@ -5748,12 +5748,18 @@ function prio(i) {
   return (last ? { C: 30, B: 20, A: 8 }[last.g] : 15) + (5 - Math.min(5, i.stage)) * 3 + cCount(i) * 2;
 }
 function focusGet() { try { return JSON.parse(localStorage.getItem('sf_focus') || 'null'); } catch (e) { return null; } }
-function focusOn() { const f = focusGet(); return !!(f && f.d === TD && f.pid === R.active); }
+/* 先に解く分として残っている問題の印。rest は、絞った時に後へ回した数。どの問題を解いても、その分だけ減る。
+   絞っていない時と、先に解く分を終えた時は null */
+function focusKeep() {
+  const f = focusGet();
+  if (!f || f.d !== TD || f.pid !== R.active) return null;
+  const due = S.items.filter(isDue), n = 'rest' in f ? due.length - f.rest : 20;
+  return n > 0 ? new Set(due.sort((a, b) => prio(b) - prio(a)).slice(0, n).map(i => i.id)) : null;
+}
+function focusOn() { return !!focusKeep(); }
 function applyFocus(due) {
-  if (!focusOn()) return due;
-  const n = focusGet().n || 20;
-  const keep = new Set([...due].sort((a, b) => prio(b) - prio(a)).slice(0, n).map(i => i.id));
-  return due.filter(i => keep.has(i.id));
+  const keep = focusKeep();
+  return keep ? due.filter(i => keep.has(i.id)) : due;
 }
 function focusNote(all, shown) {
   if (!focusOn() || all.length === shown.length) return '';
@@ -6042,7 +6048,7 @@ document.addEventListener('pointerdown', e => {
 Object.assign(A, {
   undolist: () => { rUndoList(); openD('dUndo'); },
   undoone: k => { const u = UNDO[+k]; if (u) { u.fn(); rUndoList(); } },
-  focuson: () => { try { localStorage.setItem('sf_focus', JSON.stringify({ d: TD, pid: R.active, n: 20 })); } catch (e) {} render(); toast('先に解く20問だけを表示します'); },
+  focuson: () => { try { localStorage.setItem('sf_focus', JSON.stringify({ d: TD, pid: R.active, n: 20, rest: Math.max(0, S.items.filter(isDue).length - 20) })); } catch (e) {} render(); toast('先に解く20問だけを表示します'); },
   focusoff: () => { try { localStorage.removeItem('sf_focus'); } catch (e) {} render(); },
   spopen: () => { rSpread(); openD('dSpread'); },
   spdays: id => { spDays = +id; rSpread(); },

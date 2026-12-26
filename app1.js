@@ -8970,6 +8970,7 @@ Object.assign(A, {
     schRead();
     const o = SCH, t = String(o.t || '').trim().slice(0, 60), hm = v => /^\d{2}:\d{2}$/.test(v);
     if (!t) { toast('内容を入れてください'); const el = $('#scT'); if (el) el.focus(); return; }
+    const key = { e: 'ev', w: 'sch', y: 'yp' }[o.kind], had = new Set(S[key].map(x => x.id)), was = { ...(o.id && S[key].find(x => x.id === o.id)) };
     if (o.kind === 'e') {
       const d = fixD(o.date);
       if (!d) { toast('日付を選んでください'); return; }
@@ -8990,7 +8991,15 @@ Object.assign(A, {
     schWas = '';
     closeD('dSch');
     commit();
-    toast(o.id ? '予定を直しました' : '予定を追加しました');
+    const now = o.id && JSON.stringify(S[key].find(x => x.id === o.id)), added = S[key].filter(x => !had.has(x.id)).map(x => x.id);
+    toast(o.id ? '予定を直しました' : '予定を追加しました', o.id && now === JSON.stringify(was) ? undefined : () => {
+      if (o.id) { // 後でもう一度直した予定は、そのまま残す
+        const x = S[key].find(v => v.id === o.id);
+        if (!x || JSON.stringify(x) !== now) { toast(UNDO_NG); return; }
+        Object.assign(x, was);
+      } else S[key] = S[key].filter(x => !added.includes(x.id));
+      commit();
+    });
   },
   schdelx: () => { const o = SCH; schWas = ''; closeD('dSch'); if (!o || !o.id) return; (o.kind === 'e' ? A.evdel : o.kind === 'w' ? A.wdel : A.ypdel)(o.id); }
 });

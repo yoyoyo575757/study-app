@@ -508,3 +508,8 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd .card > .tgl:first-child { min-height: 60px; border-bottom: 1px solid var(--line) !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd.sl-iph > .card { border-bottom: 0 !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd .tgl .mut { display: none !important; }
+/* 設定の表示：進捗表の絞り込みと並び順は、進捗表のボタンにあるので出さない */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-view > .card:has(#msFltSummary) { display: none !important; }
+/* 更新のお知らせ：閉じている時は、時刻と題だけ */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dUpd .upd-s { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dUpd .upd > summary { padding-block: 11px !important; }

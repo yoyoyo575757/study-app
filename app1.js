@@ -2970,7 +2970,7 @@ const A = {
       closeD('dRest');
     }
     if (!targets.length) { toast('今日やる問題はありません'); return; }
-    const tmr = addD(TD, 1);
+    const tmr = addD(today(), 1); // TD は、画面を作り直すまで前の日のことがある
     const snap = targets.map(i => { const m = undoMark(i); i.next = tmr; return undoSeal(m, i); });
     commit();
     toast(`${targets.length}問を明日（${md(tmr)}）へ送りました`, () => {
@@ -4041,7 +4041,8 @@ function postponeItem(id) {
   if (!i) return;
   if (i.done) { toast('完了した問題は送れません'); render(); return; }
   const mk = undoMark(i);
-  i.next = addD(i.next && i.next > TD ? i.next : TD, 1);
+  const t = today(); // TD は、画面を作り直すまで前の日のことがある
+  i.next = addD(i.next && i.next > t ? i.next : t, 1);
   undoSeal(mk, i);
   commit();
   toast(`「${i.label}」を ${md(i.next)} へ送りました`, () => {
@@ -10498,3 +10499,6 @@ setTimeout(() => { try { fxAfterRender(); fxEnter(tab); } catch (e) {} }, 120);
   addEventListener('pagehide', again);
   document.addEventListener('visibilitychange', again);
 })();
+
+/* ---------- 開いたまま0時を過ぎた時：何も押さなくても、新しい日の画面にする ---------- */
+setInterval(() => { if (!document.hidden && today() !== TD) render(); }, 5000);

@@ -5200,11 +5200,12 @@ function nGet() {
 }
 function nSet(o) { try { localStorage.setItem(NK, JSON.stringify(o)); } catch (e) {} }
 const canNotify = () => 'Notification' in window;
-async function showNotif(title, body) {
+/* to: 押した時に開く画面（due＝今日の復習、time＝記録する）。種類ごとに分けて、片方がもう片方を消さないようにする */
+async function showNotif(title, body, to = 'due') {
   if (!canNotify() || Notification.permission !== 'granted') throw new Error('no-permission');
   try {
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if (reg) { await reg.showNotification(title, { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'sf-due' }); return; }
+    if (reg) { await reg.showNotification(title, { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'sf-' + to, renotify: true, data: { to } }); return; }
   } catch (e) {}
   new Notification(title, { body });
 }
@@ -5214,7 +5215,39 @@ function allDue() {
   for (const p of R.profiles) { const st = R.data[p.id]; if (st) n += st.items.filter(i => !i.done && i.hist && i.hist.length && i.next && i.next <= t).length; }
   return n;
 }
+/* 復習の知らせの文：題に残りの数、中身に科目ごとの数 */
+function dueText() {
+  const t = today(), c = {};
+  let n = 0;
+  for (const p of R.profiles) {
+    const st = R.data[p.id];
+    if (!st) continue;
+    for (const i of st.items) {
+      if (i.done || !i.hist || !i.hist.length || !i.next || i.next > t) continue;
+      const s = st.subj.find(x => x.id === i.sid), k = s ? s.name : '';
+      c[k] = (c[k] || 0) + 1;
+      n++;
+    }
+  }
+  return n ? [`復習 あと${n}問`, Object.keys(c).filter(Boolean).map(k => `${k} ${c[k]}`).join('・')] : ['今日の復習は終わりました', ''];
+}
+/* 画面の中に出す2行の知らせ（形は design.js で決める） */
+let notice = (title, body) => toast(body ? `${title} ${body}` : title);
+/* 知らせを押した時：その画面へ動く */
+function notifGo(to) {
+  for (const d of $$('dialog[open]')) d.close();
+  if (to === 'due') A.godue(); else A.tab(to);
+}
+/* アイコンの数：通知がオンの時だけ、残りの復習の数を出す */
+function appBadge() {
+  if (!navigator.setAppBadge) return;
+  const n = nGet().on ? allDue() : 0;
+  (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) appBadge(); });
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.sfGo) notifGo(e.data.sfGo); });
 function notifTick() {
+  appBadge();
   const n = nGet();
   if (!n.on || !canNotify() || Notification.permission !== 'granted') return;
   const now = new Date(), t = today();
@@ -5224,7 +5257,10 @@ function notifTick() {
   const due = allDue();
   n.last = t;
   nSet(n);
-  if (due > 0) showNotif('今日の復習があります', `残り${due}問です。少しずつ進めましょう。`).catch(() => {});
+  if (!due) return;
+  // アプリを見ている時は画面の中に、見ていない時は端末の通知で出す
+  if (document.hidden) showNotif(...dueText()).catch(() => {});
+  else setTimeout(() => notice(...dueText(), 'due'), 700);
 }
 function isClaudeHost() {
   try { return window.top !== window || /(^|\.)claude\.ai$|claudeusercontent|claude\.site/.test(location.hostname); }
@@ -5421,7 +5457,7 @@ Object.assign(A, {
   },
   notif: async () => {
     const n = nGet();
-    if (n.on) { n.on = false; nSet(n); rApp(); toast('通知をオフにしました'); return; }
+    if (n.on) { n.on = false; nSet(n); rApp(); appBadge(); return; }
     if (!canNotify()) { toast('この画面では通知が使えません'); return; }
     let p = Notification.permission;
     if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) {} }
@@ -5430,11 +5466,11 @@ Object.assign(A, {
     n.last = '';
     nSet(n);
     rApp();
-    toast(`毎日 ${n.time} に今日の残り問題をお知らせします`);
+    appBadge();
   },
   ntest: () => {
     if (!canNotify()) { toast('この画面では通知が使えません'); return; }
-    const go = () => showNotif('通知のテスト', `今日の残りは${allDue()}問です`).then(() => toast('テスト通知を送りました')).catch(() => toast('通知を送れませんでした'));
+    const go = () => showNotif(...dueText()).then(() => toast('テスト通知を送りました')).catch(() => toast('通知を送れませんでした'));
     if (Notification.permission === 'default') Notification.requestPermission().then(p => { if (p === 'granted') go(); else toast('通知が許可されませんでした'); });
     else go();
   },
@@ -7045,8 +7081,8 @@ async function tmWake(on) {
 function tmAlert(title, body) {
   tmBeep();
   try { if (S.feat.haptic !== false && navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) {}
-  if (document.hidden) showNotif(title, body).catch(() => {});
-  toast(body ? `${title} ${body}` : title);
+  if (document.hidden) showNotif(title, body, 'time').catch(() => {});
+  notice(title, body, 'time');
 }
 
 /* 計った時間を記録に足す（1分未満は足さない）。日付は始めた日 */
@@ -7746,6 +7782,8 @@ function extInit() {
   setInterval(notifTick, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { notifTick(); if (today() !== TD) render(); } });
   notifTick();
+  const to = /^#go=(due|time)$/.exec(location.hash); // 端末の通知を押して開いた時
+  if (to) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => notifGo(to[1]), 300); }
   if (!isClaudeHost()) setTimeout(autoIntro, 3000); // クラウドを使わない場所では、待ちすぎない
   cloudConnect();
 }
@@ -8989,7 +9027,7 @@ guideSections = function () {
        <dt>間違えて記録・削除してしまった</dt><dd>右上の ↶ から、最近10件の操作を取り消せます。</dd>
        <dt>復習がたまってしまった</dt><dd>問題が多い日は「今日」に「20問に絞る」「数日に分ける」が出ます。進捗表の「…」の「今日の分を明日へ送る」でまとめてずらすこともできます。</dd>
        <dt>削除のボタンが見当たらない</dt><dd>行を左へスワイプすると「削除」が出ます（問題・予定・記録・科目・目標など）。</dd>
-       <dt>通知が来ない</dt><dd>「設定 → 通知」でオンにします。iPhone では、ホーム画面に追加したアプリで使え、アプリを開いている間だけ届きます。</dd>
+       <dt>通知が来ない</dt><dd>「設定 → 通知」でオンにします。iPhone では、ホーム画面に追加したアプリで使え、アプリを開いている間だけ届きます。アイコンの数字は、最後に閉じた時の残りの復習です。</dd>
        <dt>iPhone で振動しない</dt><dd>「設定 → 音と振動」の「振動」がオンか確かめてください。機種や iOS の版によっては振動しません。</dd>
        <dt>文字が小さい・大きい</dt><dd>「設定 → 表示」の「文字の大きさ」で、小と標準から選べます。</dd>
       </dl>`]

@@ -439,3 +439,37 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-ttl { display: flex !important; align-items: baseline !important; justify-content: flex-start !important; align-content: center !important; flex-wrap: wrap !important; gap: 0 10px !important; padding: 8px 0 !important; text-align: left !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-ttl b { font-size: 21px !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-ttl small { font-size: 13px !important; }
+/* 設定：「はじめの案内」と「新機能」を出さない（使い方ガイドと、右上のベルに同じ役目がある） */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-home .mitem:is([data-act="onb"], [data-act="whatsnew"]) { display: none !important; }
+/* ダークの時だけ残っていた、一覧の後ろの四角い面をなくす */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-home, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-home .mitem { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-home .mitem { border-bottom-color: var(--line) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-gd > .row:has(> [data-act="onb"]) { display: none !important; }
+/* 設定の通知：枠をなくし、名前と値を1行ずつ並べる */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-app .card:first-child { gap: 0 !important; padding: 0 4px !important; border: 0 !important; box-shadow: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-app .card:first-child > :is(.tgl, .fl, .btn) { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; min-height: 58px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-app .tgl b, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-app .fl > span { font-size: 16px !important; font-weight: 400 !important; color: var(--fg) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-app .fl .pkb { flex: 1; min-height: 57px !important; justify-content: flex-end !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font-size: 17px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-app .fl .pkb > .pkb-t { flex: 0 1 auto !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-app .fl .pkb > svg { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-app .card:first-child > .btn { font-size: 16px !important; font-weight: 700 !important; color: var(--ac-text) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-app #notifInfo { padding-top: 12px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dMenu #ms-app .card:first-child > .tgl { min-height: 58px !important; border-bottom: 1px solid var(--line) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dMenu #ms-app.nt-off .card:first-child > .tgl { border-bottom: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-app.nt-off .card:first-child > :is(.fl, .btn, #notifInfo) { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-app.nt-home .card + .card { padding: 0 4px !important; border: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-app.nt-home .card + .card > :is(b, #pwaInfo) { display: none !important; }
+/* 画面の中のお知らせ：いつも題のすぐ下。白い面に、印と文だけ */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast.over, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast.over.low { top: calc(60px + env(safe-area-inset-top, 0px)) !important; bottom: auto !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast { gap: 10px !important; width: max-content !important; max-width: min(calc(100vw - 32px), 420px) !important; margin: 0 !important; padding: 12px 18px 12px 13px !important; border: 0 !important; border-radius: 24px !important; background: var(--surface) !important; color: var(--fg) !important; box-shadow: 0 0 0 1px var(--line), 0 10px 28px -8px rgba(0, 0, 0, 0.28) !important; font-size: 15px !important; line-height: 1.45 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast > span { min-width: 0; font-weight: 600 !important; overflow-wrap: anywhere; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast > span:first-child { padding-left: 5px; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast .tn-i { flex: none; width: 24px; height: 24px; padding: 4px; border-radius: 50%; background: var(--ac); color: var(--on); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast.ng .tn-i { background: var(--warn); color: var(--surface); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast b, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast small { display: block; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast b { font-size: 16px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast small { font-size: 13.5px !important; font-weight: 400 !important; color: var(--mut); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast.show { animation: tnIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.12) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast.bye { opacity: 0 !important; transform: translate(-50%, -14px) !important; transition: opacity 0.18s ease-in, transform 0.18s ease-in !important; animation: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root)[data-motion="off"] #toast.show { animation: none !important; }
+@keyframes tnIn { from { opacity: 0; transform: translate(-50%, -22px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }

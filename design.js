@@ -954,5 +954,60 @@ void main(){
   });
   box.addEventListener('touchcancel', () => { x = null; });
 }
+{
+  /* 設定の通知：オンの時だけ時刻とテストを出す。ホーム画面のアプリとして使っている時は、追加のしかたを出さない */
+  const prev = rApp, page = $('#ms-app'), info = $('#notifInfo');
+  page.querySelector('.tgl .mut').remove();
+  page.querySelector('.fl > span').textContent = '時刻';
+  page.querySelector('[data-act="ntest"]').textContent = 'テスト通知を送る';
+  info.previousElementSibling.after(info);
+  rApp = function () {
+    prev.apply(this, arguments);
+    const on = !!nGet().on;
+    page.classList.toggle('nt-off', !on);
+    page.classList.toggle('nt-home', !!(matchMedia('(display-mode: standalone)').matches || navigator.standalone));
+    if (/開いている間だけ/.test(info.textContent)) info.textContent = 'アプリを開いている間だけ届きます。';
+  };
+  rApp();
+}
+{
+  /* 画面の中のお知らせ：どの画面でも、題のすぐ下に上から出す。印で「できた」と「できない」を分け、長い文は長く出す */
+  const OK = '<path d="m5 12.5 4.5 4.5L19 7.5"/>', NG = '<path d="M12 6v7.5M12 17.6v.1"/>', BELL = '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5l1.5-1.5ZM10.3 20.5a2 2 0 0 0 3.4 0"/>';
+  const t = $('#toast'), prev = toast;
+  let bye = 0, go = null;
+  const kind = m => /しました/.test(m) ? 'ok' : /中…$|やる問題はありません/.test(m) ? '' : /ません|でした|ください|必要です|までです/.test(m) ? 'ng' : 'ok';
+  const close = () => {
+    clearTimeout(tT);
+    clearTimeout(bye);
+    if (t.hidden) return;
+    t.classList.add('bye');
+    bye = setTimeout(() => { t.hidden = true; t.classList.remove('bye'); undoFn = null; go = null; }, 200);
+  };
+  const put = (k, html, ms) => {
+    clearTimeout(tT);
+    clearTimeout(bye);
+    t.classList.remove('bye');
+    t.classList.toggle('ng', k === 'ng');
+    t.innerHTML = (k ? `<svg class="tn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${k === 'ok' ? OK : k === 'ng' ? NG : BELL}</svg>` : '') + html;
+    tT = setTimeout(close, ms);
+  };
+  toast = function (msg, undo) {
+    prev(msg, undo);
+    if (t.hidden) return;
+    go = null;
+    put(kind(String(msg)), `<span>${esc(msg)}</span>`, Math.min(6000, 1600 + String(msg).length * 70));
+  };
+  /* 時刻の知らせとタイマー：題と中身を2行で出し、押すとその画面へ動く */
+  notice = function (title, body, to) {
+    prev(title);
+    if (t.hidden) return;
+    go = to;
+    put('bell', `<span><b>${esc(title)}</b>${body ? `<small>${esc(body)}</small>` : ''}</span>`, 8000);
+  };
+  let y0 = 0;
+  t.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  t.addEventListener('touchmove', e => { if (e.touches[0].clientY - y0 < -10) close(); }, { passive: true });
+  t.addEventListener('click', () => { const g = go; close(); if (g) notifGo(g); });
+}
 tmSig = '';
 render();

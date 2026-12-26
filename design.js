@@ -1053,5 +1053,51 @@ void main(){
   };
   A.wpast = () => { open = !open; render(); };
 }
+/* 設定の目標：1日の目標問題数を1行にし、押したらホイールで選ぶ。決定で保存する */
+{
+  const card = $('#dgIn').closest('.card'), old = rMenu, unit = n => n ? `${n}問` : 'なし';
+  card.className = 'dg-c';
+  card.innerHTML = '<button type="button" class="dg-l" data-act="dgpick"><span>1日の目標問題数</span><b></b></button>';
+  const draw = () => { card.querySelector('b').textContent = unit(S.dailyGoal); };
+  rMenu = function () { old(); draw(); };
+  A.dgpick = () => {
+    const v = S.dailyGoal || 0, list = Array.from({ length: Math.max(50, v) + 1 }, (_, k) => k);
+    PK.el = null;
+    PKX = n => {
+      if (n === (S.dailyGoal || 0)) return;
+      S.dailyGoal = n;
+      commit();
+      draw();
+    };
+    $('#pkTtl').textContent = '1日の目標問題数';
+    $('#pkBody').innerHTML = owlHtml('1日の目標問題数') + '<div class="whl-btns one"><button type="button" class="btn p" data-act="pkowl">決定</button></div>';
+    openD('dPk');
+    owlInit($('#pkBody .owl-col'), list.map(unit), v);
+  };
+  draw();
+}
+/* 設定の音：鳴らすかどうかを先に置き、オンの時だけ音を並べる。振動の命令が無い端末（iPhone）では、振動を出さない */
+{
+  const page = $('#ms-snd'), card = $('#sndList').closest('.card'), old = rMenu, noVib = !navigator.vibrate;
+  card.prepend($('#tmSw-snd').closest('.tgl'));
+  card.querySelector(':scope > b').remove();
+  card.querySelector('.tgl b').textContent = 'タイマーの終わりの音';
+  card.querySelectorAll(':scope > .mut').forEach(e => e.remove());
+  if (noVib) {
+    $('#hapSw').closest('.card').hidden = true;
+    page.classList.add('sl-iph');
+    SECT_TITLES.snd = '音';
+    $('#msSubSnd').previousElementSibling.textContent = '音';
+  }
+  const draw = () => {
+    const on = !!stOpt().snd, name = (TM_SNDS.find(x => x[0] === tmSndId()) || TM_SNDS[0])[1];
+    $('#sndList').hidden = !on;
+    $('#msSubSnd').textContent = (on ? name : noVib ? 'オフ' : '音オフ') + (noVib ? '' : `・振動${S.feat.haptic !== false ? 'オン' : 'オフ'}`);
+  };
+  rMenu = function () { old(); draw(); };
+  const opt = A.tmopt;
+  A.tmopt = (k, b) => { opt(k, b); if (k === 'snd') draw(); };
+  draw();
+}
 tmSig = '';
 render();

@@ -499,3 +499,12 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .wp-b span { flex: 1; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .wp-b svg { width: 20px; height: 20px; transition: transform .2s; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .wp-b[aria-expanded="true"] svg { transform: rotate(180deg); }
+/* 設定の目標：1日の目標問題数の行 */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .dg-l { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 0 4px !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: var(--fg); font: inherit; text-align: start; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .dg-l span { font-size: 16px; font-weight: 700; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .dg-l b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* 設定の音 */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd #sndList[hidden], :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd .card[hidden] { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd .card > .tgl:first-child { min-height: 60px; border-bottom: 1px solid var(--line) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd.sl-iph > .card { border-bottom: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-snd .tgl .mut { display: none !important; }

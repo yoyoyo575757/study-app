@@ -473,3 +473,10 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #toast.bye { opacity: 0 !important; transform: translate(-50%, -14px) !important; transition: opacity 0.18s ease-in, transform 0.18s ease-in !important; animation: none !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root)[data-motion="off"] #toast.show { animation: none !important; }
 @keyframes tnIn { from { opacity: 0; transform: translate(-50%, -22px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+/* 進捗表のいちばん下：設定と同じ中身の「復習ルール・間隔設定」を出さない */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-rev > details.fold:has(#rulesBody) { display: none !important; }
+/* 検索している間は、科目の段の場所に検索の欄を置く */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rt-row:has(+ #qBar:not([hidden])) { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-rev .rt-row + #qBar { margin: 0 0 2px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #qBar .sbox input { min-height: 52px !important; padding: 0 48px 0 42px !important; border-color: var(--line) !important; font-size: 16px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #qBar #qClr { display: grid !important; width: 44px !important; height: 44px !important; color: var(--fg) !important; }

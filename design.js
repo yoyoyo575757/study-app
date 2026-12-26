@@ -1009,5 +1009,19 @@ void main(){
   t.addEventListener('touchmove', e => { if (e.touches[0].clientY - y0 < -10) close(); }, { passive: true });
   t.addEventListener('click', () => { const g = go; close(); if (g) notifGo(g); });
 }
+{
+  /* 検索：科目の段と入れかわりに出す。× で検索をやめて、元の段に戻る */
+  const inp = $('#qIn'), name = () => { inp.placeholder = `${sub(sid).name}から探す`; };
+  const t0 = A.qtoggle;
+  A.qtoggle = function () { name(); return t0.apply(this, arguments); };
+  A.qclr = () => {
+    qTxt = '';
+    inp.value = '';
+    inp.blur();
+    $('#qBar').dataset.open = '0';
+    render();
+  };
+  $('#qClr').setAttribute('aria-label', '検索をやめる');
+}
 tmSig = '';
 render();

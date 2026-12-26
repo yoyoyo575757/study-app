@@ -3873,7 +3873,7 @@ function applyRoot(nr, msg, allowUndo = true) {
   syncOverdueRollover(S);
   sid = S.subj[0].id;
   flt = 'all';
-  saveLocal();
+  if (!saveLocal()) msg = '端末の空きが足りず、復元した記録をまだ保存できていません。空きを増やすと、自動で保存します';
   cloudPushAll();
   render();
   if ($('#dMenu').open) rMenu();
@@ -3918,17 +3918,19 @@ async function dataURLToBlob(u) { return (await fetch(u)).blob(); }
 async function backupNow() {
   toast('バックアップを作成中…');
   const images = {};
+  let lost = 0; // 端末から読めず、ファイルに入らなかった写真
   try {
     const used = new Set();
     for (const p of R.profiles) for (const i of (R.data[p.id] || { items: [] }).items) for (const m of (i.imgs || [])) used.add(m);
     for (const k of used) {
-      const b = await idbGet('img', k).catch(() => null);
-      if (b) images[k] = await blobToDataURL(b);
+      const u = await idbGet('img', k).then(b => b && blobToDataURL(b)).catch(() => null);
+      if (u) images[k] = u; else lost++;
     }
   } catch (e) {}
   const payload = { app: 'studyflow', kind: 'full-backup', v: 10, at: new Date().toISOString(), root: R, images };
   const ok = await saveFile(`勉強管理_バックアップ_${today()}.json`, new Blob([JSON.stringify(payload)], { type: 'application/json' }));
   if (ok) {
+    if (lost) toast(`記録を保存しました。写真${lost}枚は端末から読めず、入っていません`);
     R.lastFileBk = today();
     saveLocal();
     if (tab === 'dash') render();
@@ -3943,11 +3945,12 @@ async function restoreBackupText(txt) {
     const nr = normRoot(o.root);
     if (!nr) { toast('バックアップの中身が正しくありません'); return; }
     let n = 0;
-    for (const [k, u] of Object.entries(o.images || {})) {
+    const pics = Object.entries(o.images || {});
+    for (const [k, u] of pics) {
       try { await idbPut('img', k, await dataURLToBlob(u)); n++; } catch (e) {}
     }
     closeD('dMenu');
-    applyRoot(nr, `バックアップから復元しました（${nr.profiles.length}アカウント・写真${n}枚）`);
+    applyRoot(nr, `バックアップから復元しました（${nr.profiles.length}アカウント・写真${n}枚）${n < pics.length ? `。写真${pics.length - n}枚は戻せませんでした` : ''}`);
     return;
   }
   const st = importJSON(o);

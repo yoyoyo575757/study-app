@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="design.css">
 <script src="update.js"></script>
 <script>/* ホーム画面アプリ版の印 */
-window.SF_PWA_VER='2026-12-26 r';
+window.SF_PWA_VER='2026-12-26 s';
 document.addEventListener('DOMContentLoaded',function(){var i=document.getElementById('pwaInfo');if(i&&!document.getElementById('pwaVer')){var d=document.createElement('div');d.id='pwaVer';d.className='mut';d.textContent='アプリの版：'+window.SF_PWA_VER;i.parentNode.insertBefore(d,i.nextSibling);}});</script>
 <div id="app">
  <!-- Header -->
@@ -57,8 +57,8 @@ document.addEventListener('DOMContentLoaded',function(){var i=document.getElemen
   </nav>
 
   <div class="hdr-actions">
-   <button type="button" class="menu-btn hdr-add" data-act="addopen" aria-label="問題を追加" title="問題を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
    <button class="menu-btn" data-act="undolist" id="undoBtn" hidden aria-label="最近の操作を元に戻す" title="元に戻す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h10a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/></svg><b class="ubdg" id="undoN"></b></button>
+   <button type="button" class="menu-btn hdr-add" data-act="addopen" aria-label="問題を追加" title="問題を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
    <button type="button" class="menu-btn" id="bellBtn" aria-label="更新のお知らせ" title="更新のお知らせ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></button>
    <button class="menu-btn" data-act="menu" id="open-customize-modal-btn" aria-label="設定を開く">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>

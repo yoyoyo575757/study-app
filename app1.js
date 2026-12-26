@@ -1740,6 +1740,8 @@ function addItems() {
     if (b < a) { toast('終了番号は開始番号以上にしてください'); return; }
     const n = b - a + 1;
     if (n > 300) { toast('一度に追加できるのは300問までです'); return; }
+    // 全部がもうある時は、ボタンの押し直しとみて足さない（同じ問題が2組できるのを防ぐ）
+    if (Array.from({ length: n }, (_, k) => nameKey(`${pre}${a + k}${suf}`)).every(k => have.has(k))) { toast(`「${pre}${a}${suf}」〜「${pre}${b}${suf}」は、もうすべてあります`); return; }
     const ids = new Set();
     let same = 0;
     for (let k = a; k <= b; k++) {
@@ -9124,7 +9126,13 @@ function fxEnterRing(r) {
     if (b && b.scrollHeight > b.clientHeight + 1) { d.classList.add('tight'); d.style.minHeight = ''; d._hmax = 0; }
   };
   const addItems0 = addItems;
-  addItems = function () { const n0 = S.items.length; addItems0(); if (S.items.length > n0) fxOk($('#aSubmit')); };
+  let addedAt = 0, filled = '';
+  addItems = function () {
+    if (Date.now() - addedAt < 500 && $('#aLabel').value === filled) return; // 続けて2度押した時に、自動で入った次の番号まで足さない
+    const n0 = S.items.length;
+    addItems0();
+    if (S.items.length > n0) { addedAt = Date.now(); filled = $('#aLabel').value; fxOk($('#aSubmit')); }
+  };
 }
 
 /* ---------- 下から出る画面：指で下げると閉じる ---------- */

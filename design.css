@@ -480,3 +480,12 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #v-rev .rt-row + #qBar { margin: 0 0 2px !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #qBar .sbox input { min-height: 52px !important; padding: 0 48px 0 42px !important; border-color: var(--line) !important; font-size: 16px !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #qBar #qClr { display: grid !important; width: 44px !important; height: 44px !important; color: var(--fg) !important; }
+/* その日の印：塗りつぶさず、緑の枠で囲む。文字も緑 */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .sc-day.td .sc-dh, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .pk-d.on, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .dowb button.on, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rp-bars .td span, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .tm-bars .td span { background-color: transparent !important; color: var(--ac-text) !important; box-shadow: inset 0 0 0 2px var(--ac) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .dowb button.on { border-color: transparent !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .rp-bars .td span, :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .tm-bars .td span { border-radius: 8px !important; }
+/* 今日で、ほかの日を選んでいる時：枠は選んだ日だけ。今日は緑の数字だけ */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .pk-d.td:not(.on) { box-shadow: none !important; color: var(--ac-text) !important; }
+/* 復習が多い日の緑の濃さは、枠の中にもそのまま見せる */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-d.on[data-n] { background-color: color-mix(in srgb, var(--ac) calc(8% + var(--n) * 7%), transparent) !important; color: var(--fg) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-d.td .mk { color: var(--fg) !important; }

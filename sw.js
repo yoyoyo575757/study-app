@@ -1,7 +1,7 @@
 /* 開く時は index.html だけを確かめる。前と同じ版なら、残りは端末に覚えた分をすぐ使う（速い）。
    新しい版なら、全部をネットから読む。ネットが遅い・つながらない時は、覚えた版で開く。
    このため、何かを変えたら必ず index.html の SF_PWA_VER と、下の CACHE の番号を上げる */
-const CACHE = 'studyflow-v69';
+const CACHE = 'studyflow-v70';
 const KEEP = 'studyflow-keep-1'; // 音とアイコン。めったに変わらないので、版が変わっても取り直さない。中身を変えた時だけ番号を上げる
 const FONTS = 'studyflow-fonts'; // 文字の形は版が変わっても残す
 const WAIT = 800; // これより待たせる時は、覚えた版で開く。新しい版は裏で受け取り、update.js がじゃまにならない時に入れ替える

@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="design.css">
 <script src="update.js"></script>
 <script>/* ホーム画面アプリ版の印 */
-window.SF_PWA_VER='2026-12-26 k';
+window.SF_PWA_VER='2026-12-26 l';
 document.addEventListener('DOMContentLoaded',function(){var i=document.getElementById('pwaInfo');if(i&&!document.getElementById('pwaVer')){var d=document.createElement('div');d.id='pwaVer';d.className='mut';d.textContent='アプリの版：'+window.SF_PWA_VER;i.parentNode.insertBefore(d,i.nextSibling);}});</script>
 <div id="app">
  <!-- Header -->
@@ -667,7 +667,7 @@ document.addEventListener('DOMContentLoaded',function(){var i=document.getElemen
  <div class="grab"></div>
  <div class="sh-h"><b>問題を追加</b><button type="button" class="x" data-act="close" data-id="dAdd" aria-label="閉じる"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div class="sh-b end" id="addBody">
-     <form id="addF" class="addx" autocomplete="off">
+     <form id="addF" novalidate class="addx" autocomplete="off">
       <div class="seg f" id="addMode">
        <button type="button" class="on" data-act="amode" data-id="one">1問ずつ</button>
        <button type="button" data-act="amode" data-id="bulk" id="toggle-bulk-add-btn">連番でまとめて</button>

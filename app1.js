@@ -1652,7 +1652,7 @@ function toggleDoneItem(id) {
   );
 }
 function hrow(h, k) {
-  return `<div class="hr" data-g="${h.g}"><span class="hn">${k + 1}回目</span><input type="date" value="${esc(h.d)}" data-chg="hd" aria-label="実施日"><div class="seg">${['A', 'B', 'C'].map(g => `<button type="button" class="${g === h.g ? 'on' : ''}" data-act="hg" data-id="${g}">${g}</button>`).join('')}</div><button type="button" class="x" data-act="hdel" aria-label="この回を削除">${SVG.x}</button></div>`;
+  return `<div class="hr" data-g="${h.g}"><span class="hn">${k + 1}回目</span><input type="date" max="${today()}" value="${esc(h.d)}" data-chg="hd" aria-label="実施日"><div class="seg">${['A', 'B', 'C'].map(g => `<button type="button" class="${g === h.g ? 'on' : ''}" data-act="hg" data-id="${g}">${g}</button>`).join('')}</div><button type="button" class="x" data-act="hdel" aria-label="この回を削除">${SVG.x}</button></div>`;
 }
 function renum() {
   $$('#eHist .hr').forEach((r, k) => { r.querySelector('.hn').textContent = `${k + 1}回目`; });
@@ -1709,7 +1709,9 @@ function nextLabel(l) {
   const head = m[1] + (parseInt(m[2], 10) + 1), named = m[3].match(/^([^.．、:：\s]{0,2}[.．、:：\s]+)[^.．、:：\s]/);
   return { label: head + (named ? named[1] : m[3]), typeName: !!named };
 }
+const DATE_NG = '日付は、今日までの日を選んでください'; // 解いた日が先の日だと、連続日数や次の復習の日がずれる
 function addItems() {
+  if (aGrade !== 'NONE' && fixD($('#aDate').value) > today()) { toast(DATE_NG); return; }
   const tsid = $('#aSubj').value || S.subj[0].id, g = aGrade, d = fixD($('#aDate').value) || today(), iv = IV();
   sid = tsid;
   const memoVal = $('#aMemo') ? $('#aMemo').value.trim() : '';
@@ -3232,6 +3234,7 @@ const A = {
   esave: () => {
     const i = S.items.find(x => x.id === edId);
     if (!i) { closeD('dEdit'); return; }
+    if (readHist().some(h => h.d > today() && !i.hist.some(o => o.d === h.d))) { toast(DATE_NG); return; }
     const before = JSON.stringify(i), l = $('#eLabel').value.trim();
     if (l) i.label = l;
     i.memo = ($('#eMemo').value || '').trim().slice(0, MEMO_MAX);
@@ -6130,6 +6133,7 @@ function openAdd() {
   if (f && f.parentElement.id !== 'addBody') $('#addBody').appendChild(f);
   fillSubjSel($('#aSubj'), tab === 'rev' ? sid : (homeSid !== 'all' ? homeSid : sid));
   if (!$('#aDate').value) $('#aDate').value = today();
+  $('#aDate').max = today();
   bulkPrev();
   openD('dAdd');
   // スマホでは自動で入力欄に入らない（キーボードが急に出て、画面全体が押し上げられるため）
@@ -8423,7 +8427,7 @@ A.idel = id => {
 };
 /* 追加：追加したことだけを短く知らせる */
 hrow = function (h, k) {
-  return `<div class="hr swr" data-g="${h.g}"><div class="swr-in"><span class="hn">${k + 1}回目</span><input type="date" value="${esc(h.d)}" data-chg="hd" aria-label="実施日"><div class="seg">${['A', 'B', 'C'].map(g => `<button type="button" class="${g === h.g ? 'on' : ''}" data-act="hg" data-id="${g}">${g}</button>`).join('')}</div></div>${swDel('hdel', '')}</div>`;
+  return `<div class="hr swr" data-g="${h.g}"><div class="swr-in"><span class="hn">${k + 1}回目</span><input type="date" max="${today()}" value="${esc(h.d)}" data-chg="hd" aria-label="実施日"><div class="seg">${['A', 'B', 'C'].map(g => `<button type="button" class="${g === h.g ? 'on' : ''}" data-act="hg" data-id="${g}">${g}</button>`).join('')}</div></div>${swDel('hdel', '')}</div>`;
 };
 
 /* ---------- 絞り込みボタンの編集：並べ替えの＝は右、消すのはスワイプ ---------- */

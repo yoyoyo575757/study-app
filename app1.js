@@ -772,7 +772,7 @@ function render(fromSwitch) {
   });
   const ds = window._ds = (window._ds || 0) + (fromSwitch === true ? 0 : 1);
   const pcs = window._pc || (window._pc = {}), pc = pcs[tab], nowT = Date.now();
-  const fresh = fromSwitch === true && pc && pc.ds === ds && pc.td === TD && pc.sid === sid && pc.r === R && nowT - pc.at < 60000;
+  const fresh = fromSwitch === true && pc && pc.ds === ds && pc.td === TD && pc.sid === sid && pc.f === flt + '\n' + qTxt && pc.r === R && nowT - pc.at < 60000;
   if (!fresh) {
     if (tab === 'dash') rDash();
     else if (tab === 'rev') rRev();
@@ -780,7 +780,7 @@ function render(fromSwitch) {
     else if (tab === 'sch') rSch();
     else if (tab === 'ana') rAna();
     else rGd();
-    pcs[tab] = { ds, td: TD, sid, r: R, at: nowT };
+    pcs[tab] = { ds, td: TD, sid, f: flt + '\n' + qTxt, r: R, at: nowT }; // f: 絞り込みと検索。変わっていたら作り直す
   }
 
   const n = S.items.filter(isDue).length;
@@ -8355,6 +8355,10 @@ A.godue = () => {
   else if (!S.subj.some(s => s.id === sid)) sid = S.subj[0].id;
   const act = activeFlts(), df = act.find(f => f.rule === 'due'), af = act.find(f => f.rule === 'all') || act[0];
   flt = dueSubj && df ? df.id : af.id;
+  // 前の検索が残っていると、今日の問題が一覧に出ないので、検索をやめる
+  qTxt = '';
+  $('#qIn').value = '';
+  $('#qBar').dataset.open = '0';
   if (tab === 'rev') { render(); scr.scrollTop = 0; }
   else switchTab('rev');
 };

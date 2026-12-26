@@ -513,3 +513,23 @@
 /* 更新のお知らせ：閉じている時は、時刻と題だけ */
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dUpd .upd-s { display: none !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dUpd .upd > summary { padding-block: 11px !important; }
+/* 最近の操作：枠をなくし、1行ずつ */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dUndo #undoList { background: none !important; border-radius: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dUndo #undoList + .mut { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .un-r { display: flex; align-items: center; gap: 12px; min-height: 64px; border-bottom: 1px solid var(--line); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .un-r > span { flex: 1; min-width: 0; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .un-r b { display: block; font-size: 16px; font-weight: 700; line-height: 1.45; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .un-r small { display: flex; align-items: center; font-size: 13px; color: var(--mut); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .un-r i { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-inline-end: 4px; border-radius: 5px; font-size: 11px; font-weight: 800; font-style: normal; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .un-r .hgA { background: color-mix(in srgb, var(--gA) 15%, transparent); color: var(--gA); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .un-r .hgB { background: color-mix(in srgb, var(--gB) 17%, transparent); color: var(--gB); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .un-r .hgC { background: color-mix(in srgb, var(--gC) 15%, transparent); color: var(--gC); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .un-r button { flex: none; min-width: 56px; min-height: 48px; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--ac-text); font: inherit; font-size: 15px; font-weight: 700; text-align: end; }
+/* 設定の科目とアカウント：「＋ …を追加」の行 */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .ad-new > summary { list-style: none; display: flex; align-items: center; min-height: 52px; padding: 0 4px; color: var(--ac-text); font-weight: 700; cursor: pointer; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .ad-new > summary::-webkit-details-marker { display: none; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .ad-new[open] > summary { color: inherit; }
+/* 問題を追加：「まだ」の時は、使わない日付とミスの札を出さない */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #addF:has(#aGrade .on[data-id="NONE"]) :is(#aOne .preset-row, .addx-top > .fl:has(#aDate)) { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #addF:has(#aGrade .on[data-id="NONE"]) .addx-top { grid-template-columns: minmax(0, 1fr) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dAdd #addF:has(#aGrade .on[data-id="NONE"]) #aOne { align-content: start !important; }

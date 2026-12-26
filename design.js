@@ -1099,5 +1099,30 @@ void main(){
   A.tmopt = (k, b) => { opt(k, b); if (k === 'snd') draw(); };
   draw();
 }
+/* 最近の操作：A・B・C を付けた時は、どの章かを先に出す */
+{
+  const old = grade;
+  grade = function (id, g) {
+    const top = UNDO[0], it = S.items.find(x => x.id === id);
+    old(id, g);
+    if (it && UNDO[0] && UNDO[0] !== top) UNDO[0].who = { lb: it.label, g };
+  };
+  rUndoList = function () {
+    const list = UNDO.filter(u => u.pid === R.active);
+    $('#undoList').innerHTML = list.map(u => `<div class="un-r"><span><b>${esc(u.who ? u.who.lb || '（名前なし）' : u.msg)}</b><small>${u.who ? `<i class="hg${u.who.g}">${u.who.g}</i>を記録・` : ''}${agoTxt(u.at)}</small></span><button type="button" data-act="undoone" data-id="${UNDO.indexOf(u)}" aria-label="${esc(u.who ? u.who.lb : u.msg)}を取り消す">戻す</button></div>`).join('') || '<div class="empty">元に戻せる操作はありません</div>';
+  };
+}
+/* 設定の科目とアカウント：追加の欄は、一覧の下の「＋ …を追加」を押した時だけ出す（目標の画面と同じ形） */
+for (const [form, list, name] of [['#sF2', '#subjList2', '科目'], ['#acF', '#acList', 'アカウント']]) {
+  const f = $(form), box = $(list), d = document.createElement('details');
+  d.className = 'ad-new';
+  d.innerHTML = `<summary>＋ ${name}を追加</summary>`;
+  box.after(d);
+  d.append(f);
+  new MutationObserver(() => { if (d.open && !f.querySelector('input').value) d.open = false; }).observe(box, { childList: true }); // 追加し終えたら、閉じる
+}
+$('#ms-subj > .swr-hint').textContent = '左へスワイプで削除できます。';
+/* 問題を追加：先に出来を選び、解いた時だけ日付とミスの札を出す */
+$('#addF .addx-mode').after($('#addF .agr'));
 tmSig = '';
 render();

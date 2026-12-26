@@ -1023,5 +1023,35 @@ void main(){
   };
   $('#qClr').setAttribute('aria-label', '検索をやめる');
 }
+/* レポート：今週のグラフの、棒の上の数字を「時間:分」にする（210 → 3:30） */
+{
+  const old = rTmWeek;
+  rTmWeek = function () {
+    old();
+    document.querySelectorAll('#tmWeek .rp-bars em').forEach(e => {
+      const m = +e.textContent;
+      if (m > 0) e.textContent = Math.floor(m / 60) + ':' + String(Math.round(m % 60)).padStart(2, '0');
+    });
+  };
+}
+/* 予定（週）：今週の過ぎた日を1行にまとめる。押すと、その場で開く */
+{
+  const old = rSchWeek;
+  let open = false;
+  rSchWeek = function () {
+    const t = document.createElement('template');
+    t.innerHTML = old();
+    const td = t.content.querySelector('.sc-week .sc-day.td');
+    if (!td) return t.innerHTML;
+    const past = [...t.content.querySelectorAll('.sc-week .sc-day')].filter(e => e.querySelector('.sc-dh').dataset.id < TD);
+    if (past.length < 2) return t.innerHTML;
+    const day = e => e.querySelector('.sc-dh').dataset.id, a = day(past[0]), z = day(past[past.length - 1]);
+    const n = S.items.reduce((s, i) => s + new Set(i.hist.filter(h => h.d >= a && h.d <= z).map(h => h.d)).size, 0);
+    if (!open) past.forEach(e => e.remove());
+    t.content.querySelector('.sc-week').insertAdjacentHTML('afterbegin', `<button type="button" class="wp-b" data-act="wpast" aria-expanded="${open}"><b>${+a.slice(8)}〜${+z.slice(8)}日</b><span>解いた問題 ${n}問</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`);
+    return t.innerHTML;
+  };
+  A.wpast = () => { open = !open; render(); };
+}
 tmSig = '';
 render();

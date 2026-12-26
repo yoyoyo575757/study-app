@@ -489,3 +489,7 @@
 /* 復習が多い日の緑の濃さは、枠の中にもそのまま見せる */
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-d.on[data-n] { background-color: color-mix(in srgb, var(--ac) calc(8% + var(--n) * 7%), transparent) !important; color: var(--fg) !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #schBody .sc-d.td .mk { color: var(--fg) !important; }
+/* 予定の月：日のない段を出さず、1段を少し低くして、下の予定を上げる */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .sc-cal .pk-grid { grid-auto-rows: 48px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .sc-cal .pk-grid .sc-d { min-height: 48px !important; height: 48px !important; padding-top: 4px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .sc-cal .pk-grid:not(:has(> button:nth-child(n + 36))) > :nth-child(n + 36), :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .sc-cal .pk-grid:not(:has(> button:nth-child(n + 29))) > :nth-child(n + 29) { display: none !important; }

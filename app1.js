@@ -719,7 +719,15 @@ function saveLocal() {
     return false;
   }
 }
+/* 科目を消した後に、その科目の問題・予定・勉強時間を取り消しで戻した時は、いちばん上の科目に入れる（開き直した時の norm と同じ）。
+   元の科目は覚えておき、科目の削除を取り消した時に戻す */
+const strays = new Map();
+function keepSubj() {
+  const ids = new Set(S.subj.map(s => s.id)), to = S.subj[0].id;
+  for (const x of [...S.items, ...S.sch, ...(S.study || [])]) if (!ids.has(x.sid)) { strays.set(x.id, x.sid); x.sid = to; }
+}
 function commit() {
+  keepSubj();
   syncOverdueRollover(S);
   S.upd = Math.max(Date.now(), (S.upd || 0) + 1);
   const before = _snapDay === today() ? null : savedText(); // その日の最初の操作をする前の記録
@@ -3343,6 +3351,7 @@ const A = {
       back('sch', x => x.sid === id);
       if (o.titles[id] !== undefined) S.titles[id] = o.titles[id];
       moved.forEach(x => { const y = S.study.find(z => z.id === x.id); if (y && y.sid === to) y.sid = id; });
+      for (const x of [...S.items, ...S.sch, ...S.study]) if (strays.get(x.id) === id) { if (x.sid === to) x.sid = id; strays.delete(x.id); }
       commit();
       if ($('#dMenu').open) rMenu();
     });

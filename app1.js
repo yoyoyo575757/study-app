@@ -3872,7 +3872,7 @@ function normRoot(r) {
     idxUpd: +r.idxUpd || 0
   });
 }
-function applyRoot(nr, msg, allowUndo = true) {
+function applyRoot(nr, msg) {
   const prev = JSON.stringify(R);
   const now = Date.now();
   for (const p of nr.profiles) nr.data[p.id].upd = Math.max(now, nr.data[p.id].upd || 0);
@@ -3888,10 +3888,10 @@ function applyRoot(nr, msg, allowUndo = true) {
   cloudPushAll();
   render();
   if ($('#dMenu').open) rMenu();
-  toast(msg, allowUndo ? () => {
+  toast(msg, () => { // 復元の後に付けた記録も消えるので、この取り消しも、もう一度取り消せるようにする
     const o = normRoot(JSON.parse(prev));
-    if (o) applyRoot(o, '元に戻しました', false);
-  } : undefined);
+    if (o) applyRoot(o, msg === '復元を取り消しました' ? '復元した状態に戻しました' : '復元を取り消しました');
+  });
 }
 
 /* ---------- 記録が端末から自動で消されにくいように、端末に頼む（ホーム画面版だけ） ---------- */
@@ -7045,6 +7045,13 @@ function stRun() {
     return r;
   } catch (e) { return null; }
 }
+/* ほかのアカウントで計測中の時は、その名前。計測は1つしか置けないので、上書きして消さないため */
+function runElse() {
+  try {
+    const r = JSON.parse(localStorage.getItem(ST_KEY) || 'null'), o = r && +r.st > 0 && r.pid !== R.active && R.profiles.find(x => x.id === r.pid);
+    return o ? o.name : '';
+  } catch (e) { return ''; }
+}
 function stSetRun(r) { try { if (r) localStorage.setItem(ST_KEY, JSON.stringify(r)); else localStorage.removeItem(ST_KEY); } catch (e) {} }
 const runMs = (r, now = Date.now()) => (r.acc || 0) + (r.seg ? Math.max(0, now - r.seg) : 0);
 const tmResting = r => r.mode === 'pomo' && (r.ph === 'b' || r.ph === 'w');
@@ -7194,6 +7201,8 @@ function tmPaint() {
 }
 function tmStart(useInput) {
   if (stRun()) { render(); return; }
+  const els = runElse();
+  if (els) { toast(`アカウント「${els}」で計測中です。先にそちらを終わらせてください`); return; }
   const now = Date.now(), o = stOpt(), m = tmUi.mode === 'man' ? 'sw' : tmUi.mode, el = $('#tmMemo');
   if (m === 'cd' && WH.cd.v < 1) { toast('タイマーの長さを、1分以上にしてください'); return; }
   if (useInput && el) tmUi.memo = el.value;

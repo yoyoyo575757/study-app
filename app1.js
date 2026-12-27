@@ -1611,6 +1611,8 @@ function grade(id, g) {
         it.next = last.pn || '';
         it.done = !!last.pd;
       } else {
+        // 後の採点が覚えている「採点する前の段階」は、消した採点の分ずれるので直す（すぐ後は引きつぎ、その先は計算し直す）
+        it.hist.slice(k).forEach((x, j) => { delete x.ps; delete x.pn; delete x.pd; if (!j && last.ps !== undefined) Object.assign(x, { ps: last.ps, pn: last.pn, pd: last.pd }); });
         const c = compute(sortH(it.hist), IV());
         it.stage = c.stage;
         it.next = it.hist.length ? c.next : today();

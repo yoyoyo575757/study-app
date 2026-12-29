@@ -533,3 +533,27 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #addF:has(#aGrade .on[data-id="NONE"]) :is(#aOne .preset-row, .addx-top > .fl:has(#aDate)) { display: none !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #addF:has(#aGrade .on[data-id="NONE"]) .addx-top { grid-template-columns: minmax(0, 1fr) !important; }
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #dAdd #addF:has(#aGrade .on[data-id="NONE"]) #aOne { align-content: start !important; }
+/* 予定（週）：「ほか◯問」を押して開く */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .wa-b { display: flex; align-items: center; gap: 4px; min-height: 44px; margin-top: -8px; padding: 0 12px; border: 0; background: none; box-shadow: none; color: var(--ac); font: inherit; font-size: 14px; font-weight: 700; }
+.wa-b svg { width: 16px; height: 16px; }
+.wa-b[aria-expanded="true"] svg { transform: rotate(180deg); }
+/* 開いた過ぎた日も、章の名前を途中で切らない */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .wn-did { white-space: normal !important; overflow: visible !important; line-height: 1.55 !important; padding: 11px 0 !important; }
+/* 進捗表の表：次回の列 */
+#tbl .tn-t { color: var(--ac-text); }
+#tbl .tn-f { font-size: 13px; color: var(--mut); }
+#tbl .tn-s { display: block; font-size: 12px; color: var(--mut); }
+/* 試験の編集：枠をなくし、名前を左、値を右に置いて1行ずつにする */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-ed { display: block !important; padding: 0 !important; border: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-ed > :not(.fl, label, .btn, button) { display: block !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-ed :is(.fl, label) { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 12px !important; width: 100% !important; min-height: 56px !important; margin: 0 !important; padding: 0 4px !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-ed .fl > span:first-child { flex: none; margin: 0 !important; font-size: 15px !important; font-weight: 400 !important; color: var(--mut) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-ed .fl > :is(input:not([hidden]), .pkb) { flex: 1; min-width: 0; min-height: 55px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-size: 17px !important; justify-content: flex-end !important; text-align: end !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-ed .fl > .pkb > .pkb-t { flex: 0 1 auto !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-ed .fl > .pkb > svg { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-ed > button { display: flex !important; width: 100% !important; margin: 20px 0 16px !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-ed .gl-ck { justify-content: space-between !important; flex-direction: row-reverse !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-ed .gl-ck > span { font-size: 15px !important; color: var(--mut) !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-ed .gl-no { color: var(--mut) !important; font-weight: 400 !important; }
+/* レポート：細い画面で、合計の「分」と重ならないようにする */
+@media (max-width: 374px) { :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmWeek .rp-cmp { font-size: 11px !important; letter-spacing: -.02em; } }

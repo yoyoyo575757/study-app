@@ -1124,5 +1124,120 @@ for (const [form, list, name] of [['#sF2', '#subjList2', '科目'], ['#acF', '#a
 $('#ms-subj > .swr-hint').textContent = '左へスワイプで削除できます。';
 /* 問題を追加：先に出来を選び、解いた時だけ日付とミスの札を出す */
 $('#addF .addx-mode').after($('#addF .agr'));
+/* 予定（週）：「ほか◯問」を押すと、その場で残りの章も出す。残りが1問だけなら、初めから出す */
+{
+  const old = rSchWeek, open = new Set();
+  rSchWeek = function () {
+    const t = document.createElement('template');
+    t.innerHTML = old();
+    t.content.querySelectorAll('.sc-day .wn-rev').forEach(box => {
+      const more = box.querySelector('small:last-child');
+      if (!more || !box.querySelector('span:nth-of-type(4)')) return;
+      const d = box.closest('.sc-day').querySelector('.sc-dh').dataset.id;
+      const rest = S.items.filter(i => !i.done && !isFresh(i) && (d === TD ? isDue(i) : i.next === d)).sort(byNext).slice(4);
+      more.remove();
+      if (rest.length === 1 || open.has(d)) box.insertAdjacentHTML('beforeend', rest.map(i => `<span><i style="background:${esc(sub(i.sid).color)}"></i>${esc(i.label)}</span>`).join(''));
+      if (rest.length > 1) box.insertAdjacentHTML('afterend', `<button type="button" class="wa-b" data-act="wkall" data-id="${d}" aria-expanded="${open.has(d)}">${open.has(d) ? 'たたむ' : `ほか${rest.length}問`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`);
+    });
+    return t.innerHTML;
+  };
+  A.wkall = d => { if (!open.delete(d)) open.add(d); render(); };
+}
+/* 進捗表の表：右端は、次にいつやるかだけを出す。まだ解いていない章には、日付ではなく「未実施」と出す */
+{
+  const old = table;
+  table = function (L, iv) {
+    const t = document.createElement('table');
+    t.innerHTML = old(L, iv);
+    const rows = t.tBodies[0].rows;
+    if (!L.length || rows.length !== L.length) return t.innerHTML;
+    const hd = t.tHead.rows[0].cells;
+    hd[hd.length - 2].textContent = '次回';
+    L.forEach((i, k) => {
+      if (i.done) return;
+      const c = rows[k].cells, x = c[c.length - 2];
+      x.innerHTML = isFresh(i) ? '<small class="tn-f">未実施</small>' : `<b class="${isDue(i) ? 'tn-t' : ''}">${isDue(i) ? '今日' : md(i.next)}</b><small class="tn-s">段階${i.stage}</small>`;
+    });
+    return t.innerHTML;
+  };
+}
+/* 手で記録する時：いま終わった勉強とみて、始めた時刻をさかのぼって入れる。0時をまたぐ時は、日付も前の日にする。
+   自分で選んだ時刻と日付は動かさない（日付を選んでいない時だけ、先の時刻なら前の日とみる） */
+{
+  const now = () => fmtHM(Date.now()), back = m => fmtHM(Date.now() - m * 60000), day = at => at > now() ? addD(TD, -1) : TD;
+  const put = (el, v) => { if (el && el.value !== v) el.value = v; };
+  /* 記録する → 後から手で記録する */
+  let mAt = true, mD = true;
+  const man = force => {
+    const el = $('#tmManAt'), dt = el && el.closest('.tm-dt');
+    if (!tmMan.at) mAt = true;
+    if (!tmMan.d) mD = true;
+    if (!el || (dt.hidden && !force)) return;
+    if (mAt) tmMan.at = back(WH.man.v);
+    if (mD) tmMan.d = day(tmMan.at);
+    put(el, tmMan.at);
+    put($('#tmManD'), tmMan.d);
+  };
+  const line = () => {
+    const l = $('.tq-dt span'), m = WH.man.v, at = back(m);
+    if (!l) return;
+    const t = m ? `${day(at) === TD ? '' : '昨日の '}${at}〜${now()}` : 'いま終わった勉強';
+    if (l.textContent !== t) l.textContent = t;
+  };
+  const main = rTmMain, ch = whlChanged, rec = A.tmmanrec;
+  const names = () => { for (const id of ['#tmManAt', '#stAt']) { const s = $(id) && $(id).closest('.fl').querySelector('span'); if (s && s.textContent !== '始めた時刻') s.textContent = '始めた時刻'; } };
+  rTmMain = function (run) { main(run); names(); man(); line(); };
+  A.tmmanrec = () => { if (WH.man.v) man(true); rec(); };
+  /* 記録を足す */
+  let sAt = false, sD = false;
+  const st = () => {
+    if (!$('#dStudy').open || stEdId) return;
+    if (sAt) put($('#stAt'), back(WH.ed.v));
+    if (sD) put($('#stDate'), day($('#stAt').value));
+  };
+  const open = openStudy, save = A.stsave;
+  openStudy = function (id, f) {
+    open(id, f);
+    sAt = !stEdId && !(f && f.at);
+    sD = !stEdId && !(f && f.d !== TD);
+    if (sAt) V41.stAuto = false;
+    st();
+    if (!f) stWas = JSON.stringify(stForm());
+  };
+  A.stsave = () => { st(); save(); };
+  whlChanged = function (k) { ch(k); if (k === 'man') { man(); line(); } if (k === 'ed') st(); };
+  document.addEventListener('input', e => {
+    const id = e.target && e.target.id;
+    if (id === 'tmManAt') { mAt = false; man(); }
+    if (id === 'tmManD') mD = false;
+    if (id === 'stAt') { sAt = false; st(); }
+    if (id === 'stDate') sD = false;
+  });
+  setInterval(() => { man(); line(); st(); }, 1000);
+  names();
+}
+/* 試験の編集：1行ずつにし、まだ入れていない所は「未定」と薄く出す */
+{
+  const box = $('#goalList'), fix = () => box.querySelectorAll('.gl-ed .pkb-t').forEach(e => {
+    const none = ['--:--', '日付を選ぶ', '未定'].includes(e.textContent);
+    if (none && e.textContent !== '未定') e.textContent = '未定';
+    if (e.classList.contains('gl-no') !== none) e.classList.toggle('gl-no', none);
+  });
+  new MutationObserver(fix).observe(box, { childList: true, subtree: true, characterData: true });
+  fix();
+}
+/* レポート：今週は途中なので、先週の同じ曜日・同じ時刻までと比べる。過ぎた週は7日間どうしで比べる */
+{
+  const old = rTmWeek;
+  rTmWeek = function () {
+    old();
+    const c = $('#tmWeek .rp-cmp');
+    if (!c || tmWk) return;
+    const all = (S.study || []).filter(x => anaSid === 'all' || x.sid === anaSid), mon = addD(TD, -((dow(TD) + 6) % 7)), same = addD(TD, -7), now = fmtHM(Date.now());
+    const n = studySum(all.filter(x => x.d >= mon && x.d <= TD)), p = studySum(all.filter(x => x.d >= addD(mon, -7) && (x.d < same || (x.d === same && (!x.st || x.st <= now))))), diff = n - p;
+    c.className = 'rp-cmp' + (diff ? diff > 0 ? ' up' : ' dn' : '');
+    c.innerHTML = diff ? `${diff > 0 ? RP_AR.up : RP_AR.dn}先週の今ごろより ${fmtMin(Math.abs(diff))}` : '先週の今ごろと同じ';
+  };
+}
 tmSig = '';
 render();

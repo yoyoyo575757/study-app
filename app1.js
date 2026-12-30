@@ -3981,6 +3981,7 @@ async function renderSnaps() {
 function lastStudyDay() {
   let m = '';
   for (const i of S.items) for (const h of i.hist) if (h.d > m && h.d < TD) m = h.d;
+  for (const x of S.study || []) if (x.min > 0 && x.d > m && x.d < TD) m = x.d; // 時間だけの記録も数える（連続日数と同じ）
   return m;
 }
 function rBanners(dueAll) {

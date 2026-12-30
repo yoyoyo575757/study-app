@@ -370,7 +370,7 @@ void main(){
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   let inView = true;
-  const covered = () => !inView || !!document.querySelector('dialog[open]'); // 下へ送って見えない時と、ほかの画面が上にある時
+  const covered = () => !inView || window.SFBurnOn || !!document.querySelector('dialog[open]'); // 下へ送って見えない時と、ほかの画面や燃える演出（burn.js）が上にある時
   const loop = now => {
     raf = 0;
     if (!ok || !cv.isConnected || document.hidden || !cv.offsetParent || covered()) return; // 見えていない間は止める
@@ -401,7 +401,7 @@ void main(){
     const z = studyDays().has(TD) ? .84 + .26 * (hp.length ? hp.reduce((x, y) => x + y, 0) / hp.length / 100 : 0) : .70;
     if (size && z > size + .004) setTimeout(flare, 60);
     size = z; cv.style.transform = `scale(${z.toFixed(3)})`;
-    if (box !== b) { box = b; if (b.classList.contains('fl-rise')) flare(); else if (!seen) { seen = 1; bst = .6; } b.addEventListener('pointerdown', flare); }
+    if (box !== b) { box = b; if (b.classList.contains('fl-rise')) flare(); else if (!seen) { seen = 1; bst = .6; } }
     run();
   };
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = false; if (box) box.classList.remove('fl-on'); }); // 描けない間は、前の線画に戻す
@@ -410,6 +410,7 @@ void main(){
   new MutationObserver(mount).observe($('#hero'), { childList: true });
   new MutationObserver(run).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion', 'data-theme'] });
   document.addEventListener('visibilitychange', run);
+  document.addEventListener('sfburn', run); // 燃える演出が終わったら、続きから動かす
   document.addEventListener('close', () => { if (cv.offsetParent) run(); }, true); // 上の画面を閉じたら、続きから動かす
   if (window.IntersectionObserver) new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; if (inView) run(); }).observe(cv);
   { const sw = switchTab; switchTab = function () { const r = sw.apply(this, arguments); run(); setTimeout(run, 60); return r; }; }
@@ -662,257 +663,6 @@ void main(){
     const c = e.target.closest('[data-item-id]');
     if (c && !e.defaultPrevented && !e.target.closest('[data-act], button, a, input, .drag-h')) openQuick(c.dataset.itemId);
   });
-}
-{
-  /* 炎で遊ぶ：「今日」の炎を押すと、画面はそのままで、下から炎が燃え上がって静まる。
-     続けて押すほど高く、横へなぞるとなびき、長押しで力をためて離すと噴き上がる。燃えている間だけ動かし、下のボタンもそのまま押せる */
-  /* 炎の音。Stable Audio 3 で作った flame-c.mp3 から、場面ごとに切り出して鳴らす。
-     消音モードでは鳴らない。ほかのアプリの音楽は止めない */
-  const Snd = (() => {
-    const CUT = {"ig0": [0.0, 2.5], "ig1": [2.65, 2.5], "ig2": [5.3, 2.5], "ig3": [7.95, 2.3725], "sw0": [10.4725, 1.4], "sw1": [12.0224, 1.4], "charge": [13.5724, 2.25], "boom": [15.9724, 5.6], "chime": [21.7224, 4.0], "glow": [25.8724, 3.7], "crackle": [29.7224, 9.74], "roar": [39.6124, 9.74]};
-    let ac = null, buf = null, raw = null, out, L = {}, hold = null, last = null, zz = 0, sw0 = 0, turn = 0, on = 0, test = 0;
-    const get = () => raw || (raw = fetch('flame-c.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { raw = null; return null; }));
-    const build = c => {
-      ac = c;
-      const lim = c.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 10; lim.ratio.value = 4; lim.attack.value = .006; lim.release.value = .2;
-      out = c.createGain(); out.gain.value = .85; out.connect(lim); lim.connect(c.destination);
-    };
-    const play = (k, o = {}) => {
-      if (!buf || (!test && ac.state !== 'running')) return null; // 止まっている間にためると、後でまとめて鳴ってしまう
-      const t = ac.currentTime + (o.at || 0), s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : null, [a, n] = CUT[k];
-      s.buffer = buf; s.playbackRate.setValueAtTime(o.rate || 1, t);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.g ?? 1, t + (o.att || .004));
-      s.connect(g); if (p) { p.pan.value = o.pan || 0; g.connect(p); p.connect(out); } else g.connect(out);
-      if (o.loop) { s.loop = true; s.loopStart = a + .12; s.loopEnd = a + n - .12; s.start(t, a + .12 + Math.random() * (n - .3)); } else s.start(t, a, n);
-      return { s, g, p };
-    };
-    const off = (x, d) => { if (!x) return; const t = ac.currentTime; try { x.g.gain.cancelScheduledValues(t); x.g.gain.setTargetAtTime(0, t, d / 3); x.s.stop(t + d * 1.6); } catch (e) {} };
-    const sess = v => { try { if (navigator.audioSession) navigator.audioSession.type = v; } catch (e) {} };
-    return {
-      CUT, get, // 指を離した時に呼ぶ（iPhone は、この時だけ音を始められる）
-      unlock() {
-        clearTimeout(zz);
-        sess('ambient');
-        try { if (!ac) build(new (window.AudioContext || window.webkitAudioContext)()); if (ac.state !== 'running') ac.resume(); } catch (e) { return Promise.resolve(false); }
-        if (buf) return Promise.resolve(true);
-        return get().then(b => b && new Promise((ok, ng) => ac.decodeAudioData(b.slice(0), ok, ng))).then(b => { buf = b || null; return !!buf; }).catch(() => false);
-      },
-      offline(c, b) { build(c); buf = b; test = 1; },
-      state: () => ({ ac: ac && ac.state, buf: !!buf, on }),
-      warm() { if (ac) this.unlock(); },
-      tap(n, pan) { // 4つの着火の音を順に使う。続けて押すと、少しずつ大きく明るくなる
-        const k = Math.min(n, 8); off(last, .5);
-        last = play('ig' + turn++ % 4, { g: .62 + .03 * k, rate: .97 + .02 * k + Math.random() * .04, pan: pan * .5 });
-      },
-      charge() { off(hold, .05); hold = play('charge', { g: .75, rate: 1.55 }); },
-      full() { play('glow', { g: .5 }); },
-      blast(p) {
-        off(hold, .12); hold = null; off(last, .3); last = null;
-        if (p < .5) { last = play('ig' + turn++ % 4, { g: .85, rate: .92 }); return; }
-        play('boom', { g: .6 + .35 * p, rate: 1.08 - .08 * p });
-        if (p > .9) play('chime', { g: .5, at: .32 });
-      },
-      drop() { off(hold, .15); hold = null; },
-      sway(v, pan) { const t = ac ? ac.currentTime : 0; if (!buf || v < .35 || t - sw0 < .24) return; sw0 = t; play('sw' + turn++ % 2, { g: Math.min(.6, .2 + v * .2), rate: .92 + Math.min(.35, v * .14), pan }); },
-      tick(h, pan, bst, ch) { // 炎の高さに合わせて、燃える音と、はぜる音の大きさを変える
-        if (!buf) return;
-        if (!on && (h > .03 || ch > .3)) { on = 1; L.r = play('roar', { g: 0, loop: 1 }); L.c = play('crackle', { g: 0, loop: 1 }); if (!L.r || !L.c) { off(L.r, .1); off(L.c, .1); on = 0; } }
-        if (!on) return;
-        const t = ac.currentTime, m = Math.min(1.2, h);
-        L.r.g.gain.setTargetAtTime(.85 * m * (1 + .25 * bst) + .5 * Math.max(0, ch - .35), t, .09);
-        L.c.g.gain.setTargetAtTime(.9 * Math.pow(m, .6), t, .12);
-        if (L.r.p) L.r.p.pan.setTargetAtTime(pan * .6, t, .1);
-      },
-      rest() { off(hold, .1); hold = null; last = null; if (on) { off(L.r, .6); off(L.c, 1); on = 0; } clearTimeout(zz); if (ac && ac.suspend) zz = setTimeout(() => { try { ac.suspend(); } catch (e) {} sess('auto'); }, 4500); },
-    };
-  })();
-  const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-  const FS = `precision highp float;
-uniform vec2 r; uniform float t,pw,ch,ln,bst,rb; uniform vec3 ex; uniform vec4 w; uniform vec3 o0;
-float h1(vec2 p){ p=fract(p*vec2(127.1,311.7)); p+=dot(p,p+34.5); return fract(p.x*p.y); }
-float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
-float fb(vec2 p){ float v=0.,a=.5; for(int i=0;i<5;i++){ v+=a*ns(p); p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(11.3,7.7); a*=.5; } return v; }
-float fl(vec2 p){ float v=0.,a=.5; for(int i=0;i<3;i++){ v+=a*ns(p); p=p*2.03+vec2(3.1,7.7); a*=.5; } return v; }
-void main(){
-  float asp=r.x/r.y; vec2 p=vec2(gl_FragCoord.x/r.y-.5*asp,gl_FragCoord.y/r.y);
-  vec2 dv=p-w.xy; float dl=length(dv)+1e-4, ring=exp(-pow((dl-w.z*1.25)/(.035+w.z*.05),2.))*w.w; p-=dv/dl*ring*.07;
-  float y=p.y, x=p.x-ln*.42*pow(max(y,0.),1.35)-(fl(vec2(y*1.3-t*.55,3.))-.44)*.30*smoothstep(.08,.8,y);
-  float h=y/max(pw,.05);
-  // 上へ行くほど速く、細く引きのばされる流れ
-  vec2 q=vec2(x*5.6,y*2.5-t*2.1);
-  vec2 k=vec2(fl(q*.9+vec2(1.7,9.2-t*.3)),fl(q*.9+vec2(8.3,2.8+t*.2)))-.44;
-  float n=fb(q+k*2.1), n2=fb(q*vec2(2.1,1.25)+k*3.0+vec2(5.,-t*1.1)), rd=1.-abs(2.*n2-1.);
-  float wd=.40*pow(max(0.,1.-h*.86),.72)*(.55+.45*smoothstep(0.,.20,h))+.02, xx=(x+(n-.48)*.34*smoothstep(.02,.45,h))/wd;
-  float f=.80-pow(abs(xx),1.5)*.80-h*h*.42+(n-.50)*1.75*smoothstep(-.15,.4,h)+(rd-.70)*.85;
-  float g=1.15-y/(.13+.17*fl(vec2(x*7.,t*.9))+.05*pw)+(n-.5)*1.1+(rd-.7)*.5; // 足もとに広がる火
-  f=max(f,g*.62*smoothstep(.1,.5,pw)); f*=smoothstep(1.22,.80,h+(n-.5)*.35);
-  float bl=exp(-dot(p-o0.xy,p-o0.xy)/(.0005+.0013*ch))*ch; // ためた力の玉
-  f=clamp(f,0.,1.16)*(.44+.76*rd)*(1.+.16*bst)*(1.-.18*smoothstep(.25,.0,h)*n2)+bl*1.6;
-  vec3 e=mix(ex,2.1+1.6*sin(6.283*(y*.62-t*.30+x*.55+n*.35+vec3(0.,.33,.67)))+vec3(0.,.9,0.),rb); e=max(e,vec3(.62))*mix(1.18,1.,o0.z);
-  float fk=f<.66?f:.66+mix(.26,.36,o0.z)*(1.-exp(-(f-.66)/.34)); vec3 c=pow(vec3(fk),e)*1.5+bl*bl*.8;
-  float ha=exp(-pow(length((p-vec2(0.,pw*.30))*vec2(1.25,.72))/(.30+.22*pw),2.)); c+=pow(vec3(.34),e)*ha*smoothstep(.02,.4,pw)*(.16+.2*bst)*(.8+.2*ns(vec2(t*5.,1.)));
-  c+=pow(vec3(.55),e)*ring*1.3;
-  float hb=y/max(pw*1.16,.05), xb=(x-.06*sin(t*.6))/(.36*pow(max(0.,1.-hb*.84),.6)+.03), fbk=.66-xb*xb*.62-hb*hb*.40+(fl(vec2(x*3.6+9.,y*1.8-t*1.25)+k*1.2)-.44)*2.7*smoothstep(-.1,.4,hb);
-  fbk=clamp(fbk,0.,.8)*smoothstep(1.2,.7,hb)*smoothstep(.0,.12,pw); c+=pow(vec3(fbk*.74),e)*.8*(1.-smoothstep(.1,.6,f));
-  vec2 z0=p-o0.xy; float fr=bst*bst; c+=pow(vec3(.80),e)*fr*(1.5*exp(-abs(z0.x)*7.-abs(z0.y)*150.)+1.1*exp(-abs(z0.y)*13.-abs(z0.x)*190.)+.9*exp(-dot(z0,z0)*130.)); // 光の筋
-  // 舞い上がる火の粉
-  for(int i=0;i<4;i++){ float s=float(i), sc=9.+s*5.; vec2 z=vec2((p.x-ln*.3*y+(fl(vec2(y*3.-t*.8,s*7.))-.44)*.16)*sc,y*sc*.62-t*(2.3+s*.9)); vec2 id=floor(z), u=fract(z)-.5; float a=h1(id+s*17.);
-    if(a>.80-.20*bst-.06*pw){ vec2 o=vec2(h1(id+3.3),h1(id+7.1))-.5; float d=length((u-o*.6)*vec2(1.,.55)); float tw=.55+.45*sin(t*9.+a*60.); c+=pow(vec3(.86),e)*2.2*smoothstep(.085,.0,d)*tw*smoothstep(1.35*pw+.1,.15,y); } }
-  
-  c=1.-exp(-c*1.45); float al=max(c.r,max(c.g,c.b)); al=max(al,smoothstep(.10,.55,f)*.92*o0.z)*.94; c*=.94; float sc=min(.40,pw*.45)*(1.-.45*clamp(y,0.,1.))*o0.z; gl_FragColor=vec4(c,al+sc*(1.-al));
-}`;
-  const PV = 'attribute vec4 a;attribute float s;uniform vec2 r;varying float v;varying float q;void main(){gl_Position=vec4(a.x/r.x*2.-1.,1.-a.y/r.y*2.,0.,1.);gl_PointSize=s;v=a.z;q=a.w;}';
-  const PF = 'precision mediump float;uniform vec3 ex;uniform float rb;varying float v;varying float q;void main(){float d=length(gl_PointCoord-.5)*2.;float m=smoothstep(1.,.0,d);vec3 e=mix(ex,max(vec3(.75),2.6+2.2*sin(6.283*(q+vec3(0.,.33,.67)))),rb);vec3 c=pow(vec3(clamp(.45+v*.6,0.,1.)),e);gl_FragColor=vec4((c*1.4+pow(max(0.,1.-d*2.2),2.)*v)*m*min(1.,v*2.),m*min(1.,v*2.));}';
-  const EX = [[.80, 2.7, 6.5], [6, 2.2, .85], [1.6, 5.5, .85]]; // 赤・青・紫
-  const cv = document.createElement('canvas');
-  cv.id = 'fireUp';
-  cv.hidden = true;
-  cv.setAttribute('aria-hidden', 'true');
-  document.body.append(cv);
-  let gl = null, pg, pp, U, V, buf, pbuf, raf = 0, last = 0, t0 = 0, res = 1, slow = 0, cnt = 0, days = 0, pal = 0, up = 0, pop = 0, popv = 0, ox = 0, oy = 0, hx = 0, tn = 0, tt = 0, fu = 0, ld = 0, dark = 0, el = null;
-  let T = 0, pw = 0, pv = 0, base = 1, ch = 0, ln = 0, lv = 0, bst = 0, rb = 0, sw = [0, 0, 9, 0], dn = null, W = 1, H = 1, P = [];
-  const prog = (vs, fs) => {
-    const p = gl.createProgram();
-    for (const [ty, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-      const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { if (window.SF_DEMO) console.log(gl.getShaderInfoLog(s)); return null; }
-      gl.attachShader(p, s);
-    }
-    gl.bindAttribLocation(p, 0, 'a'); gl.bindAttribLocation(p, 1, 's');
-    gl.linkProgram(p);
-    return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
-  };
-  const uni = (p, l) => Object.fromEntries(l.map(n => [n, gl.getUniformLocation(p, n)]));
-  const init = () => {
-    gl = gl || cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
-    if (!gl || gl.isContextLost()) return false;
-    pg = prog(VS, FS); pp = prog(PV, PF);
-    if (!pg || !pp) return false;
-    U = uni(pg, ['r', 't', 'pw', 'ch', 'ln', 'bst', 'rb', 'ex', 'w', 'o0']); V = uni(pp, ['r', 'ex', 'rb']);
-    buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    pbuf = gl.createBuffer();
-    gl.enableVertexAttribArray(0);
-    return true;
-  };
-  const still = () => reduceMotion() || document.documentElement.getAttribute('data-motion') === 'off';
-  const draw = () => {
-    W = innerWidth; H = innerHeight;
-    const w = Math.round(W * res), h = Math.round(H * res);
-    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    gl.viewport(0, 0, w, h);
-    gl.disable(gl.BLEND); gl.useProgram(pg);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.disableVertexAttribArray(1); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform2f(U.r, w, h); gl.uniform1f(U.t, T); gl.uniform1f(U.pw, Math.max(.02, pw)); gl.uniform1f(U.ch, ch); gl.uniform1f(U.ln, ln); gl.uniform1f(U.bst, Math.min(1.4, bst)); gl.uniform1f(U.rb, Math.min(1, rb));
-    gl.uniform3fv(U.ex, EX[pal]); gl.uniform4fv(U.w, sw); gl.uniform3f(U.o0, (ox - W / 2) / H, 1 - oy / H, dark);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (!P.length) return;
-    const Q = 8, d = new Float32Array(P.length * 5 * Q);
-    P.forEach((o, i) => {
-      const f = o.l / o.m;
-      for (let q = 0; q < Q; q++) { const a = (i * Q + q) * 5; d[a] = o.x - o.vx * .0055 * q; d[a + 1] = o.y - o.vy * .0055 * q; d[a + 2] = Math.max(0, f * (1 - q * .12)); d[a + 3] = o.h; d[a + 4] = o.s * res * (.35 + .65 * f) * (1 - q * .09); }
-    });
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(pp);
-    gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW);
-    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 20, 16);
-    gl.uniform2f(V.r, W, H); gl.uniform3fv(V.ex, EX[pal]); gl.uniform1f(V.rb, Math.min(1, rb));
-    gl.drawArrays(gl.POINTS, 0, P.length * Q);
-  };
-  const spark = (x, y, n, v) => {
-    for (let i = 0; i < n && P.length < 520; i++) {
-      const a = -Math.PI / 2 + (Math.random() - .5) * (v > 700 ? 2.2 : 5.2), s = v * (.25 + Math.random() * .75), m = .7 + Math.random() * 1.3;
-      P.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: m, m, s: 5 + Math.random() * 11, h: Math.random() });
-    }
-  };
-  const step = d => {
-    const c0 = ch;
-    T = (T + d * (1 + .55 * Math.min(1, bst))) % 900;
-    if (dn && !dn.mv && performance.now() - dn.t > 260) ch = Math.min(1, ch + d / 1.25); else if (!dn) ch = Math.max(0, ch - d * 5);
-    up = tab === 'dash' ? Math.max(0, up - d * (.20 + up * .22)) : 0;
-    pv += ((up * base - pw) * 34 - pv * 7) * d; pw = Math.max(0, Math.min(1.7, pw + pv * d)); // 高さは、ばねで追いかける
-    const tl = dn && dn.mv ? Math.max(-1, Math.min(1, (dn.x - dn.x0) / 90)) : 0;
-    lv += ((tl - ln) * 55 - lv * 5) * d; ln = Math.max(-1.4, Math.min(1.4, ln + lv * d));
-    popv += ((-.34 * ch - pop) * 190 - popv * 11) * d; pop = Math.max(-.6, Math.min(.9, pop + popv * d));
-    bst = Math.max(0, bst - d * .9); rb = Math.max(0, rb - d * .5);
-    sw[2] += d; sw[3] = Math.max(0, sw[3] - d * 1.5);
-    if (ch > .02 && c0 <= .02 && dn) Snd.charge();
-    if (ch >= 1 && !fu) { fu = 1; Snd.full(); vib(18); }
-    Snd.tick(pw, ln, Math.min(1, bst), dn ? ch : 0);
-    if (ch > .1 && dn && Math.random() < .8) { // 火の粉を吸いこむ
-      const a = Math.random() * 6.283, R = 110 + Math.random() * 130, x = ox + Math.cos(a) * R, y = oy + Math.sin(a) * R;
-      if (P.length < 520) P.push({ x, y, vx: (ox - x) * 2.4, vy: (oy - y) * 2.4, l: .42, m: .42, s: 7, h: Math.random(), z: 1 });
-    }
-    if (hx > 0) { // ためきった時は、火の粉が渦を巻いて昇る
-      hx -= d;
-      for (let i = 0; i < 5 && P.length < 520; i++) { const m = 1.1 + Math.random() * .5; P.push({ x: W / 2, y: H + 6 + Math.random() * 30, vx: 0, vy: -H * (.75 + Math.random() * .35), l: m, m, s: 9 + Math.random() * 9, h: Math.random(), a: T * 7 + (i % 2) * Math.PI + Math.random() * .5, r: .10 + Math.random() * .05 }); }
-    }
-    for (const o of P) {
-      if (o.r) { o.l -= d; o.a += 7.5 * d; const x = W * (.5 + ln * .3) + Math.cos(o.a) * W * (o.r + .30 * (1 - o.l / o.m)); o.vx = (x - o.x) / d; if (o.go) o.x = x; else { o.x = x; o.vx = 0; o.go = 1; } o.y += o.vy * d; continue; }
-      o.l -= d; o.x += o.vx * d; o.y += o.vy * d;
-      if (!o.z) { o.vx += Math.sin(o.y * .021 + T * 3 + o.h * 6) * 260 * d; o.vx *= 1 - 1.1 * d; o.vy += 520 * d; if (o.y > H - 8 && o.vy > 0) { o.y = H - 8; o.vy *= -.42; o.vx *= .8; } }
-    }
-    P = P.filter(o => o.l > 0);
-    if (el && el.isConnected) { el.style.scale = (1 + pop + (ch > .1 ? (Math.random() - .5) * .07 * ch : 0)).toFixed(3); el.style.rotate = (ln * 24).toFixed(1) + 'deg'; }
-  };
-  const quiet = () => !dn && pw < .012 && up < .01 && !P.length && ch < .01 && Math.abs(ln) < .01 && Math.abs(pop) < .006 && Math.abs(popv) < .05;
-  const loop = now => {
-    raf = 0;
-    if (document.hidden || !pg) return;
-    const d = Math.min(.04, (now - last) / 1000); last = now;
-    if (++cnt > 20) { slow = slow * .92 + d * .08; if (slow > .027 && res > .5) { res = Math.max(.5, res * .82); slow = .016; cnt = 0; } } // 重い端末では、細かさを下げて動きをなめらかに保つ
-    step(d);
-    if (quiet()) { Snd.rest(); cv.hidden = true; cv.width = cv.height = 1; pw = pv = 0; if (el) el.style.scale = el.style.rotate = ''; return; } // 静まったら止める
-    draw();
-    raf = requestAnimationFrame(loop);
-  };
-  const run = () => { if (raf || cv.hidden) return; last = performance.now(); raf = requestAnimationFrame(loop); };
-  const wake = b => {
-    if (still() || !(gl && pg && !gl.isContextLost() || init())) return false;
-    el = b.querySelector('.fl-gl');
-    const r = (el || b).getBoundingClientRect(), n = days = parseInt(FLP.n ?? b.querySelector('b').textContent, 10) || 0;
-    W = innerWidth; H = innerHeight; ox = r.left + r.width / 2; oy = r.top + r.height * .68;
-    pal = n >= 30 ? 2 : n >= 7 ? 1 : 0; base = n < 7 ? .85 : n < 30 ? .95 : n < 100 ? 1.05 : 1.2;
-    dark = curTheme() === 'dark' || (curTheme() === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 1 : 0;
-    if (cv.hidden) { cv.hidden = false; res = 1; cnt = 0; slow = .016; sw = [0, .1, 9, 0]; rb = 0; }
-    run();
-    return true;
-  };
-  const burst = p => { // p: 0=軽く押した / 1=ためきった
-    sw = [(ox - W / 2) / H, 1 - oy / H, 0, .55 + .6 * p]; bst = Math.max(bst, .5 + .9 * p); popv += 5 + 7 * p;
-    spark(ox, oy, 24 + Math.round(230 * p), 380 + 800 * p);
-    if (days > 0) up = p > .12 ? Math.max(up, .55 + .85 * p) : Math.min(1.15, Math.max(up, .30) + .16); // 続けて押すほど高く
-    if (p > .9) rb = 2.6;
-    vib(p > .4 ? [30, 40, 60] : 10);
-    const now = performance.now(), pan = (ox / W - .5) * .8;
-    tn = p > .12 || now - tt > 1500 ? 0 : tn + 1; tt = now;
-    if (p > .9) hx = 1.1;
-    Snd.unlock().then(ok => { if (!ok || performance.now() - now > 700) return; if (p > .12) Snd.blast(p); else Snd.tap(days > 0 ? tn : 0, pan); });
-  };
-  const hero = $('#hero');
-  hero.addEventListener('pointerdown', e => {
-    const b = e.target.closest('.hw-streak');
-    if (!b || !wake(b)) return;
-    dn = { id: e.pointerId, x: e.clientX, x0: e.clientX, y0: e.clientY, t: performance.now(), mv: 0 }; ld = performance.now(); fu = 0; Snd.warm();
-    try { b.setPointerCapture(e.pointerId); } catch (x) {}
-  });
-  hero.addEventListener('pointermove', e => {
-    if (!dn || e.pointerId !== dn.id) return;
-    const v = Math.abs(e.clientX - dn.x) / Math.max(4, performance.now() - ld); ld = performance.now(); dn.x = e.clientX;
-    if (!dn.mv && ch < .12 && Math.abs(dn.x - dn.x0) > 10) { dn.mv = 1; if (days > 0) up = Math.max(up, .34); }
-    if (dn.mv) { if (days > 0) up = Math.max(up, .30); spark(e.clientX, e.clientY, 1, 160); Snd.sway(v, Math.max(-1, Math.min(1, ln))); }
-  });
-  hero.addEventListener('pointerup', e => {
-    if (!dn || e.pointerId !== dn.id) return;
-    const o = dn, c = ch; dn = null;
-    if (!o.mv) burst(c > .12 ? c : 0); else { Snd.drop(); Snd.unlock(); }
-    ch = 0;
-  });
-  hero.addEventListener('pointercancel', () => { dn = null; Snd.drop(); });
-  hero.addEventListener('click', e => { if (e.target.closest('.hw-streak') && !still()) Snd.unlock(); });
-  hero.addEventListener('contextmenu', e => { if (e.target.closest('.hw-streak')) e.preventDefault(); });
-  document.addEventListener('visibilitychange', () => { dn = null; if (document.hidden) Snd.rest(); run(); });
-  setTimeout(Snd.get, 4000); // 初めて触った時にすぐ鳴るように、先に読んでおく
-  if (window.SF_DEMO) window.fireSnd = Snd;
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); pg = null; cv.hidden = true; });
 }
 {
   /* 予定：日付を左に大きく1行で。前後へは、右の矢印か、中身を横になぞって動く */

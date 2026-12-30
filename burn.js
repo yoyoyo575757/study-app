@@ -1,8 +1,8 @@
 /* 燃える演出：「今日」の炎を1回押すと、アプリが端から1つずつ燃え広がり、さいごに「時間を巻き戻す」で元に戻る。
    記録にも画面の中身にも、いっさいさわらない。上にかぶせた1枚の絵だけで見せるので、途中で止まっても、外せば元のまま。
-   burn-plan.js = 何がいつ燃えるか ／ burn-scene.js = 絵 ／ burn-fire.js と burn-fire*.webp = 炎（流れを計算して作った） ／ burn-snap.js = 今の画面を絵に写す */
+   burn-plan.js = 何がいつ燃えるか ／ burn-scene.js = 絵 ／ burn-fire.js と burn-fire*.webp = 炎（流れを計算して作った） ／ burn-snap.js = 今の画面を絵に写す ／ burn-snd.js = 音 */
 {
-  const PARTS = ['burn-plan.js', 'burn-fire.js', 'burn-scene.js', 'burn-snap.js'], END = 33; // END: 輪が描き終わる時刻
+  const PARTS = ['burn-plan.js', 'burn-fire.js', 'burn-scene.js', 'burn-snap.js', 'burn-snd.js'], END = 33; // END: 輪が描き終わる時刻
   // 巻き戻しの速さ。押してからの秒 → フィルムの時刻。音も同じ形で作ってある
   const RW = [[0, 30], [.35, 30], [1.2, 28.4], [3.3, 13.4], [5.7, 1.9], [6.6, 0]];
   let master = null; // 折れ線をなめらかにしたもの（burn-plan.js を読んだ後に作る）
@@ -16,7 +16,7 @@
   /* ---- 部品をそろえる。アプリが落ち着いてから、裏で静かに用意しておく ---- */
   let got = null, eng = null, cv = null, bad = 0;
   const script = u => new Promise((ok, ng) => { const s = document.createElement('script'); s.src = u; s.async = false; s.onload = ok; s.onerror = () => { s.remove(); ng(Error(u)); }; document.head.append(s); });
-  const parts = () => got || (got = Promise.all(PARTS.map(script)).then(() => { master = SFBurnPlan.pchip(RW); }).catch(e => { got = null; throw e; }));
+  const parts = () => got || (got = Promise.all(PARTS.map(p => script(p).catch(e => { if (p !== 'burn-snd.js') throw e; }))).then(() => { master = SFBurnPlan.pchip(RW); }).catch(e => { got = null; throw e; }));
   const Snd = () => window.SFBurnSnd || null; // 音の部品。無ければ、音なしで動く
   // 使い終わった絵の道具を片づけて、場所を空ける（大きさが変わった時・しばらく使わない時・画面を閉じた時）
   const drop = () => { const e = eng; eng = cv = null; if (e) try { e.gl.getExtension('WEBGL_lose_context').loseContext(); } catch (x) {} };
@@ -160,7 +160,7 @@
       const dt = now - last; last = now;
       if (st === 'run') {
         T = Math.min(END, .25 + Math.max(0, now - t0) / 1000);
-        if (now - sync > 1000 && T < 30) { sync = now; if (Snd()) Snd().setNow(T); }
+        if (T < 30 ? now - sync > 1000 : sync) { sync = T < 30 ? now : 0; if (Snd()) Snd().setNow(T); }
         if (ask && now > ask) { ask = 0; back.hidden = true; }
         if (T > 32.2 && back.hidden) { back.className = ''; back.hidden = false; back.focus({ preventScroll: true }); }
         if (T >= END) st = 'end';

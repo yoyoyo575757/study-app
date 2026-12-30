@@ -46,13 +46,13 @@ iPhoneのホーム画面から開く、1人用の勉強・復習管理アプリ�
 | `app1.js` | 本体（記録、復習の計算、画面）。大きいので、必要な所だけ検索して読む |
 | `design.js` / `design.css` | 本人が選んだデザイン。`app1.js` の後に読まれ、`rDash`（今日）、`rSchWeek`・`rSchMonth`（予定）、`rAna`（レポート）、`rTmMain`（記録する）、`rQuick`（章の画面）などを差しかえる。**画面を直す時は、先にこちらを見る** |
 | `app1.css` / `app2.css` / `pwa.css` | 見た目。`pwa.css` はホーム画面で開いた時の調整 |
-| `burn.js` / `burn.css` | 燃える演出（「今日」の炎を押すと始まる）の進行。今の画面を絵に写して、上に1枚かぶせて見せるだけで、記録にも画面の中身にもさわらない。部品は `burn-plan.js`（何がいつ燃えるか。裏の作業場でも動く）、`burn-scene.js`（絵）、`burn-fire.js`・`burn-fire.json`・`burn-fire-*.webp`（炎）、`burn-snap.js`（今の画面を絵に写す） |
+| `burn.js` / `burn.css` | 燃える演出（「今日」の炎を押すと始まる）の進行。今の画面を絵に写して、上に1枚かぶせて見せるだけで、記録にも画面の中身にもさわらない。部品は `burn-plan.js`（何がいつ燃えるか。裏の作業場でも動く）、`burn-scene.js`（絵）、`burn-fire.js`・`burn-fire.json`・`burn-fire-*.webp`（炎）、`burn-snap.js`（今の画面を絵に写す）、`burn-snd.js`・`burn-*.mp3`（音） |
 | `sw.js` | オフラインと更新の受け取り。新しいファイルは `CORE` に、大きい絵や音は `BIG` に足す |
 | `bell.js` / `updates-data.js` | ベルとお知らせ |
 | `update.js` / `place.js` | 新しい版への入れ替え / 見ていた画面に戻す |
 
 - CSS は後ろのファイルほど強い。効かない時は、近くの行の `:is(#_,:root)` を重ねた書き方に合わせる。
-- 音（`snd-*.txt`）と炎の絵（`burn-fire-*.webp`）を変える時は、新しいファイル名にして、`sw.js` の `BIG` も直す（絵の名前は `burn-fire.json` の `files` と `motion` にもある）。アイコン（`icon-*.png`）のように、同じ名前のまま中身を変えた時は、`sw.js` の `KEEP` を上げる。
+- 音（`snd-*.txt`、`burn-*.mp3`）と炎の絵（`burn-fire-*.webp`）を変える時は、新しいファイル名にして、`sw.js` の `BIG` も直す（絵の名前は `burn-fire.json` の `files` と `motion` にもある）。アイコン（`icon-*.png`）のように、同じ名前のまま中身を変えた時は、`sw.js` の `KEEP` を上げる。
 - 画面に新しい種類の部品や飾りを足したら、「今日」の炎を押して、燃える演出の中でも同じに見えるか確かめる。`burn-snap.js` が、画面を1つずつ絵に写しているため。
 - 取り消し（↶）を足す時は、`app1.js` の `undoMark`・`undoSeal`・`undoBack` を使う。後から付けた記録まで巻き戻さないため。
 - 画面の使い方が変わったら、`app1.js` の `guideSections`（使い方ガイド）も直す。

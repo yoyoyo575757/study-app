@@ -1,12 +1,12 @@
 /* 開く時は index.html だけを確かめる。前と同じ版なら、残りは端末に覚えた分をすぐ使う（速い）。
    新しい版なら、全部をネットから読む。ネットが遅い・つながらない時は、覚えた版で開く。
    このため、何かを変えたら必ず index.html の SF_PWA_VER と、下の CACHE の番号を上げる */
-const CACHE = 'studyflow-v91';
+const CACHE = 'studyflow-v92';
 const KEEP = 'studyflow-keep-1'; // 音とアイコンと炎の絵。めったに変わらないので、版が変わっても取り直さない。同じ名前のまま中身を変えた時だけ番号を上げる
 const FONTS = 'studyflow-fonts'; // 文字の形は版が変わっても残す
 const WAIT = 800; // これより待たせる時は、覚えた版で開く。新しい版は裏で受け取り、update.js がじゃまにならない時に入れ替える
-const CORE = ['./', 'index.html', 'app1.js', 'app1.css', 'app2.css', 'manifest.webmanifest', 'pwa.css', 'bell.css', 'bell.js', 'place.js', 'update.js', 'design.css', 'design.js', 'burn.js', 'burn-plan.js', 'burn-scene.js', 'burn.css', 'burn-snap.js', 'burn-fire.json', 'burn-fire.js', 'updates-data.js', 'firebase-config.js'];
-const BIG = ['icon-180.png', 'icon-192.png', 'icon-512.png', 'snd-bell.txt', 'snd-digital.txt', 'snd-ding.txt', 'snd-echo.txt', 'snd-marimba.txt', 'burn-fire-a.webp', 'burn-fire-b.webp', 'burn-fire-m.webp'];
+const CORE = ['./', 'index.html', 'app1.js', 'app1.css', 'app2.css', 'manifest.webmanifest', 'pwa.css', 'bell.css', 'bell.js', 'place.js', 'update.js', 'design.css', 'design.js', 'burn.js', 'burn-plan.js', 'burn-scene.js', 'burn.css', 'burn-snap.js', 'burn-fire.json', 'burn-fire.js', 'burn-snd.js', 'updates-data.js', 'firebase-config.js'];
+const BIG = ['icon-180.png', 'icon-192.png', 'icon-512.png', 'snd-bell.txt', 'snd-digital.txt', 'snd-ding.txt', 'snd-echo.txt', 'snd-marimba.txt', 'burn-fire-a.webp', 'burn-fire-b.webp', 'burn-fire-m.webp', 'burn-bed.mp3', 'burn-in.mp3', 'burn-one.mp3', 'burn-rew.mp3'];
 const fromNet = new Set(); // 新しい版を読み込んでいる画面
 
 // 配信の途中に残った古い分を受け取らないように、版の番号を付けて読む

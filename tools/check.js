@@ -6,14 +6,14 @@ const load = () => { for (const m of ['playwright', '/opt/node-tools/node_module
 const { chromium } = load();
 const dir = path.resolve(process.argv[2] || path.join(__dirname, '..')), out = path.resolve(process.argv[3] || path.join(require('os').tmpdir(), 'study-app-check'));
 const launch = async () => { let err; for (const channel of [undefined, 'msedge', 'chrome']) try { return await chromium.launch({ channel }); } catch (e) { err = err || e; } throw err; };
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 const git = a => { try { return require('child_process').execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; } };
 const bad = [], ok = (c, m) => { console.log(c ? 'ok  ' : 'NG  ', m); if (!c) bad.push(m); };
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   // 版の番号を上げ忘れると、前の版を覚えている端末に変更が届かない
   const diff = (git(['diff', '--name-only', 'origin/main']) || '').split('\n').filter(f => f && !f.startsWith('tools/')).join('\n'); // tools/ はアプリの中身ではない
-  if (diff && /\.(js|css|html|txt|png|webp|json|webmanifest)$/m.test(diff)) {
+  if (diff && /\.(js|css|html|txt|png|webp|mp3|json|webmanifest)$/m.test(diff)) {
     const pick = (f, re) => [re.exec(git(['show', 'origin/main:' + f]) || '')?.[1], re.exec(fs.readFileSync(path.join(dir, f), 'utf8'))?.[1]];
     const v = pick('index.html', /SF_PWA_VER='([^']+)'/), c = pick('sw.js', /const CACHE = '([^']+)'/);
     for (const f of ['app1.js', 'app1.css', 'app2.css', 'design.js', 'design.css', 'updates-data.js']) { // 書き込みの失敗で中身が消えていないか
@@ -21,7 +21,7 @@ const bad = [], ok = (c, m) => { console.log(c ? 'ok  ' : 'NG  ', m); if (!c) ba
       ok(now > was * .6, `${f} の中身が減りすぎていない ${was} → ${now}`);
     }
     ok(v[0] !== v[1], `SF_PWA_VER を上げた ${v.join(' → ')}`); ok(c[0] !== c[1], `CACHE を上げた ${c.join(' → ')}`);
-    if (/^(snd-.*\.txt|icon-.*\.png|burn-.*\.webp)$/m.test(git(['diff', '--name-only', '--diff-filter=M', 'origin/main']) || '')) { const k = pick('sw.js', /const KEEP = '([^']+)'/); ok(k[0] !== k[1], `音や絵を同じ名前のまま変えたので KEEP を上げた ${k.join(' → ')}`); }
+    if (/^(snd-.*\.txt|icon-.*\.png|burn-.*\.(webp|mp3))$/m.test(git(['diff', '--name-only', '--diff-filter=M', 'origin/main']) || '')) { const k = pick('sw.js', /const KEEP = '([^']+)'/); ok(k[0] !== k[1], `音や絵を同じ名前のまま変えたので KEEP を上げた ${k.join(' → ')}`); }
   }
   { const s = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8'), L = ['CORE', 'BIG'].flatMap(k => [...new RegExp(`const ${k} = \\[(.*?)\\];`).exec(s)[1].matchAll(/'([^']+)'/g)].map(m => m[1])); // 1つでも無いと、新しい版を受け取れない
     const no = L.filter(f => f !== './' && !fs.existsSync(path.join(dir, f))), left = fs.readdirSync(dir).filter(f => /\.(js|css|json|txt|png|webp|mp3|webmanifest)$/.test(f) && f !== 'sw.js' && !L.includes(f)), git1 = (git(['ls-files']) || '').split('\n'), un = git1[0] ? L.filter(f => f !== './' && !git1.includes(f)) : [];

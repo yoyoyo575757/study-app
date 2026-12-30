@@ -557,3 +557,15 @@
 :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #ms-goal .gl-ed .gl-no { color: var(--mut) !important; font-weight: 400 !important; }
 /* レポート：細い画面で、合計の「分」と重ならないようにする */
 @media (max-width: 374px) { :is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) #tmWeek .rp-cmp { font-size: 11px !important; letter-spacing: -.02em; } }
+/* 進捗表：完了した章の「完了」は、右端の1つだけ */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .pc.done .pc-meta > span:first-child:not(.hgs) { display: none !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .pc.done .pc-meta:not(:has(> :nth-child(2))) { display: none !important; }
+/* 進捗表：先に解く分だけを並べた時の、残りの行 */
+#foMore { display: block; width: 100%; }
+#foMore[hidden] { display: none; }
+/* 今日：問題が多い日の、復習の行のすぐ下の2つ */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-l:has(+ .hz-a) { border-bottom: 0 !important; }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-a { display: flex; gap: 24px; margin-top: -14px; padding: 0 0 8px 60px; border-bottom: 1px solid var(--line); }
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .hz-a button { min-height: 44px; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--ac-text) !important; font-size: 15px; font-weight: 700; white-space: nowrap; }
+/* 予定の月：来月の初めの日は、数字をうすくする */
+:is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root):is(#_,:root) .sc-d.nm { color: var(--mut) !important; font-weight: 400 !important; }

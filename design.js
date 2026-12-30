@@ -1239,5 +1239,85 @@ $('#addF .addx-mode').after($('#addF .agr'));
     c.innerHTML = diff ? `${diff > 0 ? RP_AR.up : RP_AR.dn}先週の今ごろより ${fmtMin(Math.abs(diff))}` : '先週の今ごろと同じ';
   };
 }
+/* 進捗表の「今日」：20問に絞った日は、ホームと同じ20問だけを並べ、残りは下の1行で出す。検索中は絞らない */
+{
+  let keep = null;
+  const hit = matchFltRule, meta = lMetaHtml, empty = emptyText, rev = rRev, go = A.godue, cnt = dueOfSubj;
+  matchFltRule = (i, rule) => rule === 'due' && keep ? keep.has(i.id) : hit(i, rule);
+  dueOfSubj = id => { // 科目を選ぶ所の「今日◯問」
+    const k = keep || (findWords().length ? null : focusKeep());
+    return k ? S.items.filter(i => i.sid === id && k.has(i.id)).length : cnt(id);
+  };
+  lMetaHtml = (scope, L) => {
+    const h = meta(scope, L);
+    return keep && curFltObj().rule === 'due' ? h.replace(/残り<b>\d+/, `残り<b>${scope.filter(i => keep.has(i.id)).length}`) : h;
+  };
+  emptyText = function () { // 残りの科目の数も、先に解く分だけで数える
+    const all = S.items, k = keep;
+    if (!k) return empty();
+    S.items = all.filter(i => !isDue(i) || k.has(i.id));
+    try { return empty(); } finally { S.items = all; }
+  };
+  rRev = function () {
+    keep = findWords().length ? null : focusKeep();
+    try { rev.apply(this, arguments); } finally {
+      if (keep && $('#fbMiniN')) $('#fbMiniN').textContent = dueOfSubj(sid);
+      const n = keep && curFltObj().rule === 'due' ? S.items.filter(i => i.sid === sid && isDue(i) && !keep.has(i.id)).length : 0;
+      let b = $('#foMore');
+      if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'foMore'; b.className = 'td-more'; b.dataset.act = 'focusoff'; $('#tblWrap').after(b); }
+      b.hidden = !n;
+      b.textContent = `ほか${n}問も表示`;
+      keep = null;
+    }
+  };
+  A.godue = function () { // 先に解く分が残っている科目から開く
+    go.apply(this, arguments);
+    const k = focusKeep(), at = k && S.subj.find(s => S.items.some(i => i.sid === s.id && k.has(i.id)));
+    if (at && at.id !== sid) { sid = at.id; render(); }
+  };
+}
+/* 今日：問題が多い日の案内の枠をなくし、「20問に絞る」「数日に分ける」を復習の行のすぐ下に置く */
+{
+  const dash = rDash, bnr = rBanners;
+  const put = () => {
+    const old = document.querySelector('#dashBnr [data-act="spopen"]')?.closest('.bnr'), row = document.querySelector('#hero .hz-l[data-act="godue"]');
+    if (!row) return; // 復習の行がない時は、今の案内のまま
+    const box = $('#dashBnr'), many = old && S.items.filter(isDue).length >= 30 && !focusOn();
+    let a = $('#hero .hz-a');
+    if (!old) { if (a) a.remove(); return; }
+    old.remove();
+    box.hidden = !box.children.length;
+    if (!a) { a = document.createElement('div'); a.className = 'hz-a'; row.after(a); }
+    a.innerHTML = `${many ? '<button type="button" data-act="focuson">20問に絞る</button>' : ''}<button type="button" data-act="spopen">数日に分ける</button>`;
+  };
+  rBanners = function () { bnr.apply(this, arguments); put(); };
+  rDash = function () { dash.apply(this, arguments); rBanners(); };
+}
+/* 予定の月：月末の空いたますに、来月の初めの日もうすく出す。今日がいちばん下の段の時は、次の週も出す */
+{
+  const old = rSchMonth, day = A.cday;
+  rSchMonth = function () {
+    const t = document.createElement('template');
+    t.innerHTML = old();
+    const g = t.content.querySelector('.pk-grid');
+    if (!g) return t.innerHTML;
+    const y = calY, m = calM, days = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+    const last = `${y}-${p2(m)}-${p2(days)}`, used = off + days, end = Math.ceil(used / 7) * 7;
+    const more = TD <= last && dd(TD, last) < (used - 1) % 7 + 1 ? 7 : 0; // 今日が、その月のいちばん下の段
+    const due = new Map();
+    for (const i of S.items) if (!i.done && !isFresh(i) && i.next) due.set(i.next, (due.get(i.next) || 0) + 1);
+    [...g.children].slice(used).forEach(c => c.remove());
+    for (let k = 1; k <= end + more - used; k++) {
+      const iso = addD(last, k), n = iso >= TD ? due.get(iso) || 0 : 0;
+      const ex = S.goals.some(x => x.date === iso), ev = !ex && S.ev.some(x => x.date === iso), mk = ex ? '試験' : ev ? '予定' : '';
+      g.insertAdjacentHTML('beforeend', `<button type="button" class="pk-d sc-d nm" data-act="cday" data-id="${iso}"${n ? ` data-n="${n}" style="--n:${Math.min(n, 6)}"` : ''} aria-label="${md(iso)}${mk ? '・' + mk : ''}${n ? `・復習${n}問` : ''}">${k === 1 ? md(iso) : +iso.slice(8)}<span class="sc-dots"></span>${mk ? `<span class="mk ${ex ? 'ex' : ''}">${mk}</span>` : ''}</button>`);
+    }
+    return t.innerHTML;
+  };
+  A.cday = function (id) { // 来月の日を押したら、その月に移って選ぶ
+    if (isISO(id)) { calY = +id.slice(0, 4); calM = +id.slice(5, 7); }
+    return day.apply(this, arguments);
+  };
+}
 tmSig = '';
 render();
